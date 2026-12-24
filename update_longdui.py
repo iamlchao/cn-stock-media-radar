@@ -69,11 +69,15 @@ def _to_yifen(raw_val, col_name: str) -> float:
 
 def fetch_csi300_map(ak, start_date: str) -> dict:
     out = {}
-    df = ak.stock_zh_index_daily(symbol="sh000300")
+    # 兼容 AKShare 1.20+ (index_zh_daily_sina) 与 1.18.x (stock_zh_index_daily)
+    fn = getattr(ak, "index_zh_daily_sina", None) or getattr(ak, "stock_zh_index_daily")
+    df = fn(symbol="sh000300")
+    date_col = _find_col(df.columns, ["date", "日期"]) or "date"
+    close_col = _find_col(df.columns, ["close", "收盘"]) or "close"
     for _, r in df.iterrows():
-        dt = str(r["date"])[:10]
+        dt = str(r[date_col])[:10]
         if dt >= start_date:
-            out[dt] = float(r["close"])
+            out[dt] = float(r[close_col])
     return out
 
 
