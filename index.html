@@ -1,341 +1,561 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A股媒体主推板块与概念雷达 · 2026-12-18 至 12-24</title>
+  <title>A-Share Radar · 媒体主推与龙队穿透率跟踪</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0B0F19;
-      --card: #121826;
-      --card-hover: #182034;
-      --border: rgba(148, 163, 184, 0.14);
-      --border-accent: rgba(245, 158, 11, 0.35);
-      --text: #F1F5F9;
-      --muted: #94A3B8;
-      --amber: #F59E0B;
-      --amber-soft: rgba(245, 158, 11, 0.14);
-      --red: #F43F5E;
-      --teal: #14B8A6;
-      --blue: #3B82F6;
+      --color-bg: #020617;
+      --color-surface: #0E1223;
+      --color-surface-elevated: #141A2E;
+      --color-muted: #1A1E2F;
+      --color-border: #263148;
+      --color-border-strong: #334155;
+      --color-fg: #F8FAFC;
+      --color-fg-muted: #94A3B8;
+      --color-fg-subtle: #64748B;
+      --color-accent: #22C55E;
+      --color-amber: #F59E0B;
+      --color-blue: #38BDF8;
+      --color-up: #F43F5E;
+      --color-down: #22C55E;
+      --radius-card: 12px;
+      --radius-ctrl: 8px;
     }
 
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
-      background: radial-gradient(circle at 12% 0%, rgba(245, 158, 11, 0.08), transparent 36%),
-                  radial-gradient(circle at 90% 10%, rgba(59, 130, 246, 0.08), transparent 34%),
-                  var(--bg);
-      color: var(--text);
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--color-bg);
+      background-image:
+        radial-gradient(60% 45% at 0% 0%, rgba(245, 158, 11, 0.06), transparent 70%),
+        radial-gradient(50% 40% at 100% 0%, rgba(56, 189, 248, 0.05), transparent 70%);
+      color: var(--color-fg);
+      font-family: "Fira Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
-    .radar-card {
-      background: rgba(18, 24, 38, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      backdrop-filter: blur(8px);
-      transition: border-color 180ms ease, background-color 180ms ease;
-    }
-    .radar-card:hover {
-      border-color: rgba(245, 158, 11, 0.32);
+    .font-mono-num {
+      font-family: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
     }
 
-    .btn-pill {
-      cursor: pointer;
-      transition: all 150ms ease;
+    .panel-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      transition: border-color 180ms ease, background-color 180ms ease;
     }
-    .btn-pill:focus-visible,
-    input:focus-visible {
-      outline: 2px solid var(--amber);
+    .panel-card:hover {
+      border-color: var(--color-border-strong);
+    }
+
+    .kpi-card {
+      background: linear-gradient(180deg, rgba(20, 26, 46, 0.95) 0%, rgba(14, 18, 35, 0.98) 100%);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      transition: border-color 180ms ease, transform 180ms ease;
+    }
+    .kpi-card:hover {
+      border-color: rgba(245, 158, 11, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .nav-item {
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: var(--radius-ctrl);
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+    .nav-item[aria-selected="true"] {
+      background: rgba(245, 158, 11, 0.14);
+      color: #FCD34D;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .nav-item[aria-selected="false"] {
+      color: var(--color-fg-muted);
+    }
+    .nav-item[aria-selected="false"]:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--color-fg);
+    }
+
+    .ctrl-btn {
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .ctrl-btn:focus-visible,
+    .nav-item:focus-visible,
+    input:focus-visible,
+    button:focus-visible {
+      outline: 2px solid #F8FAFC;
       outline-offset: 2px;
     }
 
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stagger-in {
+      animation: fadeSlideIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .delay-1 { animation-delay: 40ms; }
+    .delay-2 { animation-delay: 80ms; }
+    .delay-3 { animation-delay: 120ms; }
+    .delay-4 { animation-delay: 160ms; }
+
+    .table-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .table-scroll::-webkit-scrollbar-track { background: #0B1020; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+
     @media (prefers-reduced-motion: reduce) {
-      .radar-card, .btn-pill { transition: none !important; }
+      .stagger-in { animation: none !important; }
+      .panel-card, .kpi-card, .nav-item, .ctrl-btn { transition: none !important; }
+      .kpi-card:hover { transform: none !important; }
     }
   </style>
 </head>
-<body class="min-h-screen antialiased text-[#F1F5F9]">
+<body class="min-h-screen">
 
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-6">
+  <div class="min-h-screen flex flex-col lg:flex-row">
 
-    <!-- Header -->
-    <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-5">
-      <div class="space-y-2">
-        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F59E0B]/15 text-[#FCD34D] border border-[#F59E0B]/30">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
-          <span>MEDIA PUSH RADAR · 去噪催化版</span>
-        </div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">A 股媒体主推板块与概念雷达</h1>
-        <p class="text-xs sm:text-sm text-[#94A3B8] max-w-2xl">
-          统计周期：<span class="text-[#F1F5F9] font-medium">2026-12-18 至 2026-12-24</span> · 数据源覆盖财联社、东方财富、同花顺、新华社等头部财经媒体公开报道。已剔除早盘/午间涨停分析、封板率、盘后复盘与例行澄清公告。
-        </p>
-      </div>
-
-      <div class="flex items-center gap-2.5 shrink-0">
-        <button id="copy-share-btn" class="btn-pill inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#F59E0B] hover:bg-[#D97706] text-[#0B0F19]">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          复制可分享摘要
-        </button>
-        <button id="toggle-noise-btn" class="btn-pill inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[#182034] hover:bg-[#222D48] text-[#E2E8F0] border border-white/10">
-          去噪规则说明
-        </button>
-      </div>
-    </header>
-
-    <!-- Noise Filter Info Drawer (Collapsible) -->
-    <section id="noise-drawer" class="hidden radar-card p-4 border-[#F59E0B]/30 bg-[#151D2E]">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
-        <div>
-          <div class="font-bold text-[#FDA4AF] mb-1.5">已自动剔除的垃圾噪音（黑名单）</div>
-          <p class="text-[#94A3B8] leading-relaxed">
-            午间涨停、早盘涨停、涨停分析、盘后复盘、收评/午评/早评、封板率、连板股、炸板、龙虎榜、涨幅居前、涨跌家数、股价异动、例行澄清公告、减持/解禁/质押等事后播报数据。
-          </p>
-        </div>
-        <div>
-          <div class="font-bold text-[#6EE7B7] mb-1.5">仅保留的 4 类真推送信号（白名单）</div>
-          <p class="text-[#94A3B8] leading-relaxed">
-            <span class="text-white font-medium">政策/监管</span>（部委文件、会议定调）、<span class="text-white font-medium">产业催化</span>（涨价/缺货、新产品、产能/事故冲击）、<span class="text-white font-medium">海外映射</span>（Figure/Tesla/出口管制法案）、<span class="text-white font-medium">机构吹风</span>（外资/头部券商策略展望与研报）。
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- KPI Strip -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="核心统计指标">
-      <div class="radar-card p-4">
-        <div class="text-xs text-[#94A3B8] mb-1">有效催化事件（去重后）</div>
-        <div id="kpi-events" class="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">14</div>
-        <div class="text-[11px] text-[#6EE7B7] mt-1">已过滤涨停播报与复盘噪音</div>
-      </div>
-      <div class="radar-card p-4">
-        <div class="text-xs text-[#94A3B8] mb-1">本周主推 TOP 1</div>
-        <div class="text-lg sm:text-xl font-extrabold text-[#FCD34D] leading-snug mt-0.5">人形机器人 / 物理 AI</div>
-        <div class="text-[11px] text-[#94A3B8] mt-1">3 条独立强催化 · 持续升温</div>
-      </div>
-      <div class="radar-card p-4">
-        <div class="text-xs text-[#94A3B8] mb-1">核心驱动类型占比</div>
-        <div class="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">57%</div>
-        <div class="text-[11px] text-[#94A3B8] mt-1">产业催化 + 海外映射主导</div>
-      </div>
-      <div class="radar-card p-4">
-        <div class="text-xs text-[#94A3B8] mb-1">已拦截典型垃圾条目</div>
-        <div class="text-2xl sm:text-3xl font-extrabold text-[#FDA4AF] tabular-nums">8</div>
-        <div class="text-[11px] text-[#94A3B8] mt-1">含早/午盘涨停、复盘与澄清</div>
-      </div>
-    </section>
-
-    <!-- Charts Grid -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div class="radar-card lg:col-span-7 p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="text-sm sm:text-base font-bold text-white">行业 / 概念独立催化事件分布</h2>
-            <p class="text-[11px] text-[#94A3B8]">同一事件跨媒体转发仅计 1 次，反映真实推送密度</p>
+    <!-- App Shell Sidebar (Desktop) / Top Bar (Mobile) -->
+    <aside class="lg:w-64 lg:shrink-0 border-b lg:border-b-0 lg:border-r border-[#263148] bg-[#060A17]/95 backdrop-blur-md lg:sticky lg:top-0 lg:h-screen flex flex-col justify-between">
+      <div class="p-4 lg:p-5 space-y-5">
+        <!-- Brand -->
+        <div class="flex items-center justify-between lg:block">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-[#F59E0B]/15 border border-[#F59E0B]/40 flex items-center justify-center text-[#FCD34D]">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 12l5-5"/>
+                <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-sm font-bold tracking-tight text-[#F8FAFC] leading-tight">A-Share Radar</div>
+              <div class="text-[11px] font-mono-num text-[#64748B] leading-tight">v2.0 · OLED TERMINAL</div>
+            </div>
           </div>
-          <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-white/5 text-[#FCD34D] border border-white/10">TOP 板块</span>
+          <span class="lg:hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono-num bg-[#22C55E]/15 text-[#4ADE80] border border-[#22C55E]/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#22C55E]"></span> <span id="mobile-date-badge">12-24</span>
+          </span>
         </div>
-        <div class="relative h-64">
-          <canvas id="sectorChart" aria-label="行业与概念独立催化事件分布图"></canvas>
-        </div>
-      </div>
 
-      <div class="radar-card lg:col-span-5 p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="text-sm sm:text-base font-bold text-white">4 类真信号结构占比</h2>
-            <p class="text-[11px] text-[#94A3B8]">辨别本周行情由政策、产业还是海外驱动</p>
+        <!-- Primary Navigation -->
+        <nav role="tablist" aria-label="主视图导航" class="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+          <button id="tab-longdui" type="button" role="tab" aria-selected="true" aria-controls="panel-longdui" class="nav-item flex items-center justify-between gap-3 px-3 py-2.5 text-left text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 lg:w-full">
+            <span class="inline-flex items-center gap-2">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 17l6-6 4 4 8-8"/>
+                <path d="M14 7h7v7"/>
+              </svg>
+              龙队穿透率跟踪
+            </span>
+            <span id="side-theta-badge" class="font-mono-num text-[11px] px-1.5 py-0.5 rounded bg-white/10 text-[#FCD34D]">2.88%</span>
+          </button>
+
+          <button id="tab-radar" type="button" role="tab" aria-selected="false" aria-controls="panel-radar" class="nav-item flex items-center justify-between gap-3 px-3 py-2.5 text-left text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 lg:w-full">
+            <span class="inline-flex items-center gap-2">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 6h16M4 12h16M4 18h10"/>
+              </svg>
+              媒体主推雷达
+            </span>
+            <span class="font-mono-num text-[11px] px-1.5 py-0.5 rounded bg-white/10 text-[#CBD5E1]">14</span>
+          </button>
+        </nav>
+
+        <!-- Sidebar Quick Specs (Desktop) -->
+        <div class="hidden lg:block space-y-3 pt-3 border-t border-[#263148]/70">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">口径状态</div>
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[#94A3B8]">最新截图参考</span>
+              <span id="side-latest-date" class="font-mono-num text-[#FCD34D]">2026-12-24</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-[#94A3B8]">连续核实序列</span>
+              <span id="side-range-span" class="font-mono-num text-[#F8FAFC]">10-30 → 12-24</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-[#94A3B8]">公式锚点日期</span>
+              <span class="font-mono-num text-[#CBD5E1]">2026-11-26</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-[#94A3B8]">新闻去噪周期</span>
+              <span class="font-mono-num text-[#CBD5E1]">12-18 → 12-24</span>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[#263148]/70 space-y-1.5 text-[11px] text-[#64748B]">
+            <div class="font-semibold uppercase tracking-wider mb-1">快捷键</div>
+            <div class="flex justify-between"><span>穿透率视图</span><kbd class="font-mono-num px-1.5 py-0.5 rounded bg-[#141A2E] border border-[#334155] text-[#CBD5E1]">1</kbd></div>
+            <div class="flex justify-between"><span>媒体雷达</span><kbd class="font-mono-num px-1.5 py-0.5 rounded bg-[#141A2E] border border-[#334155] text-[#CBD5E1]">2</kbd></div>
+            <div class="flex justify-between"><span>搜索新闻</span><kbd class="font-mono-num px-1.5 py-0.5 rounded bg-[#141A2E] border border-[#334155] text-[#CBD5E1]">/</kbd></div>
           </div>
         </div>
-        <div class="relative h-64">
-          <canvas id="typeChart" aria-label="催化信号类型占比图"></canvas>
-        </div>
-      </div>
-    </section>
-
-    <!-- Sector Leaderboard Table -->
-    <section class="radar-card p-4 sm:p-5">
-      <div class="mb-3">
-        <h2 class="text-sm sm:text-base font-bold text-white">阶段主推板块 / 概念排行榜</h2>
-        <p class="text-[11px] text-[#94A3B8]">点击任意板块行可自动筛选下方精简催化新闻表</p>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[600px]">
-          <thead>
-            <tr class="border-b border-white/10 text-[11px] uppercase tracking-wider text-[#94A3B8] bg-white/[0.03]">
-              <th class="py-2.5 px-3 whitespace-nowrap rounded-tl-lg">行业 / 概念</th>
-              <th class="py-2.5 px-3 text-center whitespace-nowrap">独立催化数</th>
-              <th class="py-2.5 px-3 text-center whitespace-nowrap">主导驱动</th>
-              <th class="py-2.5 px-3 whitespace-nowrap">阶段判断</th>
-              <th class="py-2.5 px-3 whitespace-nowrap rounded-tr-lg">核心提及股票</th>
-            </tr>
-          </thead>
-          <tbody id="ranking-tbody" class="divide-y divide-white/[0.06] text-xs sm:text-sm"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Clean 3-Column Catalyst News Table -->
-    <section class="radar-card p-4 sm:p-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <div>
-          <h2 class="text-sm sm:text-base font-bold text-white">去噪精选催化新闻清单</h2>
-          <p class="text-[11px] text-[#94A3B8]">严格精简三列：新闻标题 · 涉及行业/概念 · 涉及股票（无长正文、无外链）</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <input id="news-search" type="text" placeholder="搜索标题、行业或股票..." class="w-48 sm:w-56 px-3 py-1.5 rounded-lg bg-[#0B0F19] border border-white/15 text-xs sm:text-sm text-white placeholder-[#94A3B8] focus:border-[#F59E0B]" aria-label="搜索新闻标题、行业或股票" />
-          <button id="clear-filter-btn" class="btn-pill px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 text-[#94A3B8] hover:text-white whitespace-nowrap">全部</button>
-        </div>
       </div>
 
-      <div id="sector-chips" class="flex flex-wrap gap-1.5 mb-3"></div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[580px]">
-          <thead>
-            <tr class="border-b border-white/10 text-[11px] uppercase tracking-wider text-[#94A3B8] bg-white/[0.03]">
-              <th class="py-2.5 px-3 rounded-tl-lg">新闻标题</th>
-              <th class="py-2.5 px-3 whitespace-nowrap">涉及行业 / 概念</th>
-              <th class="py-2.5 px-3 whitespace-nowrap rounded-tr-lg">涉及股票</th>
-            </tr>
-          </thead>
-          <tbody id="news-tbody" class="divide-y divide-white/[0.06] text-xs sm:text-sm"></tbody>
-        </table>
+      <!-- Sidebar Footer Actions -->
+      <div class="hidden lg:flex flex-col gap-2 p-4 border-t border-[#263148]/70">
+        <button id="copy-share-btn-side" type="button" class="ctrl-btn w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold bg-[#F59E0B] hover:bg-[#D97706] text-[#020617]">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          复制分享摘要
+        </button>
+        <button id="toggle-noise-btn-side" type="button" class="ctrl-btn w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium bg-[#141A2E] hover:bg-[#1E293B] text-[#CBD5E1] border border-[#334155]">
+          口径 / 去噪说明
+        </button>
       </div>
-      <div id="news-empty" class="hidden py-8 text-center text-xs sm:text-sm text-[#94A3B8]">
-        没有匹配的催化新闻，点击「全部」清空筛选。
-      </div>
-    </section>
+    </aside>
 
-    <footer class="text-center text-[11px] text-[#64748B] pt-2 pb-4">
-      本报告由 Agent HQ · whatshot-cn-stock-news 去噪规则生成 · 统计周期 2026-12-18 至 12-24 · 仅作信息梳理与板块跟踪，不构成投资建议。
-    </footer>
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
+
+        <!-- Compact Workspace Header -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#263148]">
+          <div>
+            <h1 id="page-title" class="text-xl sm:text-2xl font-bold tracking-tight text-[#F8FAFC]">龙队穿透率跟踪</h1>
+            <p id="page-subtitle" class="text-xs sm:text-sm text-[#94A3B8] mt-0.5">
+              原公式 1:1 复刻 · 汇金+社保直接持有与 7 只核心宽基 ETF 间接持有占沪深300调整市值比例
+            </p>
+          </div>
+          <div class="flex items-center gap-2 lg:hidden">
+            <button id="copy-share-btn" type="button" class="ctrl-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F59E0B] hover:bg-[#D97706] text-[#020617]">
+              复制摘要
+            </button>
+            <button id="toggle-noise-btn" type="button" class="ctrl-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#141A2E] hover:bg-[#1E293B] text-[#CBD5E1] border border-[#334155]">
+              口径说明
+            </button>
+          </div>
+        </header>
+
+        <!-- Collapsible Methodology & Noise Drawer -->
+        <section id="noise-drawer" class="hidden panel-card p-4 border-[#F59E0B]/40 bg-[#11172A]">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div>
+              <div class="font-semibold text-[#FDA4AF] mb-1">穿透率 θ(t) 三条口径限制</div>
+              <p class="text-[#94A3B8] leading-relaxed">
+                ① 锚点前为上限估计（假设汇金占比恒定约 52.8%）；② 仅统计 7 只核心宽基 ETF（约占原 15 只篮子 93%）；③ 分母按沪深300点位等比外推，未计成分股调整与股本变动。本指标仅为估算跟踪，不代表全部国家队持仓，不构成投资建议。
+              </p>
+            </div>
+            <div>
+              <div class="font-semibold text-[#4ADE80] mb-1">媒体雷达：去噪黑名单与 4 类白名单</div>
+              <p class="text-[#94A3B8] leading-relaxed">
+                已剔除早/午盘涨停、封板率、连板股、龙虎榜、盘后复盘与例行澄清公告；仅保留 <span class="text-[#F8FAFC] font-medium">政策/监管、产业催化、海外映射、机构吹风</span> 四类真推送信号，并按跨媒体同一事件去重计数。
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- PANEL 1: LONGDUI PENETRATION TRACKER                    -->
+        <!-- ======================================================= -->
+        <main id="panel-longdui" role="tabpanel" aria-labelledby="tab-longdui" class="space-y-5">
+
+          <!-- Hero KPI Strip (Dense Dashboard) -->
+          <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+            <div class="kpi-card stagger-in delay-1 p-4 sm:col-span-2 flex flex-col justify-between gap-3 border-[#F59E0B]/35">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="hero-theta-label" class="text-xs font-semibold text-[#94A3B8]">最新穿透率 · 2026-12-24 收盘（交易所直连计算）</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F43F5E]/15 text-[#FDA4AF] border border-[#F43F5E]/35 font-mono-num">
+                  <span id="hero-delta-pill">▲ +0.02pp 较 12-23</span>
+                </span>
+              </div>
+              <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2">
+                <div class="flex items-baseline">
+                  <span id="hero-theta-num" class="font-mono-num text-5xl sm:text-[54px] font-bold tracking-tight text-[#F8FAFC] leading-none">2.88</span>
+                  <span class="font-mono-num text-2xl sm:text-3xl font-bold text-[#F43F5E] ml-1">%</span>
+                </div>
+                <div class="space-y-1 text-xs">
+                  <div id="hero-anchor-diff" class="text-[#CBD5E1] font-mono-num">距 11-26 锚点（2.56%）<span class="text-[#FDA4AF] font-semibold">+0.32pp</span></div>
+                  <div id="hero-origin-diff" class="text-[#94A3B8] font-mono-num">较 2024-09-24 起点 3.52% · 相对 <span class="text-[#4ADE80] font-semibold">−18.3%</span></div>
+                </div>
+              </div>
+              <div class="text-[11px] text-[#64748B]">
+                数据来源：上交所/深交所官方 ETF 份额 + 沪深300 日线（AKShare 免 Token 直连）。12-23 验算 2.85%（与原站完全一致），已领先更新至 12-24（2.88%）。
+              </div>
+            </div>
+
+            <div class="kpi-card stagger-in delay-2 p-4 flex flex-col justify-between">
+              <div class="text-xs text-[#94A3B8]">12-17 验算穿透率（对照原站）</div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span class="font-mono-num text-3xl font-bold text-[#FCD34D]">2.75%</span>
+                <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[#22C55E]/15 text-[#4ADE80] border border-[#22C55E]/30">误差 0.00pp</span>
+              </div>
+              <div class="mt-2 text-[11px] text-[#94A3B8] font-mono-num">篮子 8,932.18 亿 · 沪深300 3,992.54</div>
+            </div>
+
+            <div class="kpi-card stagger-in delay-3 p-4 flex flex-col justify-between">
+              <div class="text-xs text-[#94A3B8]">分子结构估算（12-17 口径）</div>
+              <div class="mt-2 font-mono-num text-2xl font-bold text-[#F8FAFC]">6,256.5 <span class="text-xs font-normal text-[#94A3B8]">亿</span></div>
+              <div class="mt-2 space-y-1.5">
+                <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden flex">
+                  <div class="h-full bg-[#38BDF8]" style="width: 25.4%"></div>
+                  <div class="h-full bg-[#F59E0B]" style="width: 74.6%"></div>
+                </div>
+                <div class="flex justify-between text-[10px] font-mono-num text-[#94A3B8]">
+                  <span>直持 25.4%</span>
+                  <span class="text-[#FCD34D]">ETF 74.6%</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Dual-Axis Chart Panel -->
+          <section class="panel-card p-4 sm:p-5 space-y-3.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-[#F8FAFC]">穿透率 θ(t) 与沪深300 走势对照</h2>
+                <p class="text-[11px] text-[#94A3B8]">左轴：公式计算穿透率 θ(t) · 右轴：沪深300 收盘点位（悬停下方明细行可联动高亮）</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button data-range="10" type="button" class="ctrl-btn range-btn px-2.5 py-1 rounded-md text-xs font-medium border bg-[#141A2E] text-[#94A3B8] border-[#263148]">近10日</button>
+                <button data-range="20" type="button" class="ctrl-btn range-btn px-2.5 py-1 rounded-md text-xs font-medium border bg-[#141A2E] text-[#94A3B8] border-[#263148]">近20日</button>
+                <button data-range="all" type="button" class="ctrl-btn range-btn px-2.5 py-1 rounded-md text-xs font-semibold border bg-[#F59E0B] text-[#020617] border-[#F59E0B]">全部(40日)</button>
+                <button id="toggle-csi-btn" type="button" class="ctrl-btn px-2.5 py-1 rounded-md text-xs font-medium border bg-[#38BDF8]/15 text-[#7DD3FC] border-[#38BDF8]/35">隐藏沪深300</button>
+              </div>
+            </div>
+            <div class="relative h-72 sm:h-80">
+              <canvas id="thetaChart" aria-label="穿透率与沪深300双轴走势图"></canvas>
+            </div>
+          </section>
+
+          <!-- Formula Calculator + Anchor Parameters Split -->
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="panel-card lg:col-span-7 p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm sm:text-base font-bold text-[#F8FAFC]">穿透率 θ(t) 实时试算器</h2>
+                  <p class="text-[11px] text-[#94A3B8]">输入任意交易日的沪深300收盘点位与 7 只核心 ETF 规模合计，即刻按原公式算出</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="preset-1217" type="button" class="ctrl-btn px-2 py-1 rounded text-[11px] font-medium bg-[#141A2E] hover:bg-[#1E293B] text-[#CBD5E1] border border-[#334155]">12-17 校验</button>
+                  <button id="preset-anchor" type="button" class="ctrl-btn px-2 py-1 rounded text-[11px] font-medium bg-[#141A2E] hover:bg-[#1E293B] text-[#CBD5E1] border border-[#334155]">11-26 锚点</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="block space-y-1">
+                  <span class="text-xs text-[#94A3B8]">沪深300 收盘点位 P(t)</span>
+                  <input id="calc-csi" type="number" step="0.01" min="1" value="3992.54" class="font-mono-num w-full px-3 py-2 rounded-lg bg-[#020617] border border-[#334155] text-sm font-semibold text-[#F8FAFC] focus:border-[#F59E0B]" />
+                </label>
+                <label class="block space-y-1">
+                  <span class="text-xs text-[#94A3B8]">7 只核心 ETF 规模合计 B(t)（亿）</span>
+                  <input id="calc-basket" type="number" step="0.01" min="1" value="8932.18" class="font-mono-num w-full px-3 py-2 rounded-lg bg-[#020617] border border-[#334155] text-sm font-semibold text-[#F8FAFC] focus:border-[#F59E0B]" />
+                </label>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div class="rounded-lg bg-[#020617] border border-[#F59E0B]/40 p-3">
+                  <div class="text-[11px] text-[#94A3B8]">穿透率 θ(t)</div>
+                  <div id="out-theta" class="font-mono-num text-xl sm:text-2xl font-bold text-[#FCD34D] mt-0.5">2.75%</div>
+                  <div id="out-diff-anchor" class="font-mono-num text-[10px] text-[#FDA4AF] mt-0.5">较锚点 +0.20pp</div>
+                </div>
+                <div class="rounded-lg bg-[#020617] border border-[#263148] p-3">
+                  <div class="text-[11px] text-[#94A3B8]">直接持有估算</div>
+                  <div id="out-direct" class="font-mono-num text-base font-bold text-[#F8FAFC] mt-1">1,588.6亿</div>
+                  <div class="text-[10px] text-[#64748B] mt-0.5">随点位等比</div>
+                </div>
+                <div class="rounded-lg bg-[#020617] border border-[#263148] p-3">
+                  <div class="text-[11px] text-[#94A3B8]">ETF 间接持有</div>
+                  <div id="out-etf" class="font-mono-num text-base font-bold text-[#F8FAFC] mt-1">4,668.0亿</div>
+                  <div class="text-[10px] text-[#64748B] mt-0.5">随篮子等比</div>
+                </div>
+                <div class="rounded-lg bg-[#020617] border border-[#263148] p-3">
+                  <div class="text-[11px] text-[#94A3B8]">调整市值分母</div>
+                  <div id="out-den" class="font-mono-num text-base font-bold text-[#F8FAFC] mt-1">227,221亿</div>
+                  <div class="text-[10px] text-[#64748B] mt-0.5">DEN₀ × P / P₀</div>
+                </div>
+              </div>
+
+              <div class="rounded-lg bg-[#060A17] border border-[#263148] p-3 font-mono-num text-[11px] sm:text-xs text-[#CBD5E1] overflow-x-auto whitespace-nowrap">
+                θ(t) = [ D₀ × (P(t) / P₀) + X₀ × (B(t) / B₀) ] ÷ [ DEN₀ × (P(t) / P₀) ] × 100%
+              </div>
+            </div>
+
+            <div class="panel-card lg:col-span-5 p-4 sm:p-5 space-y-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-[#F8FAFC]">锚点参数与 7 只核心宽基 ETF</h2>
+                <p class="text-[11px] text-[#94A3B8]">基准日期：2026-11-26（覆盖原 15 只篮子约 93%）</p>
+              </div>
+              <div class="divide-y divide-[#1E293B] text-xs sm:text-sm">
+                <div class="py-2 flex justify-between"><span class="text-[#94A3B8]">D₀ · 直接持有（汇金+社保）</span><span class="font-mono-num font-semibold text-[#F8FAFC]">1,551.95 亿</span></div>
+                <div class="py-2 flex justify-between"><span class="text-[#94A3B8]">X₀ · 汇金经 ETF 间接持有</span><span class="font-mono-num font-semibold text-[#F8FAFC]">4,123.77 亿</span></div>
+                <div class="py-2 flex justify-between"><span class="text-[#94A3B8]">B₀ · 7 只 ETF 篮子规模</span><span class="font-mono-num font-semibold text-[#F8FAFC]">7,890.82 亿</span></div>
+                <div class="py-2 flex justify-between"><span class="text-[#94A3B8]">P₀ · 沪深300 收盘点位</span><span class="font-mono-num font-semibold text-[#F8FAFC]">3,900.55</span></div>
+                <div class="py-2 flex justify-between"><span class="text-[#94A3B8]">DEN₀ · 沪深300 调整市值</span><span class="font-mono-num font-semibold text-[#F8FAFC]">221,986 亿</span></div>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <span class="px-2 py-0.5 rounded bg-[#141A2E] border border-[#334155] text-[11px] font-mono-num text-[#FCD34D]">sh510300</span>
+                <span class="px-2 py-0.5 rounded bg-[#141A2E] border border-[#334155] text-[11px] font-mono-num text-[#FCD34D]">sh510310</span>
+                <span class="px-2 py-0.5 rounded bg-[#141A2E] border border-[#334155] text-[11px] font-mono-num text-[#FCD34D]">sh510330</span>
+                <span class="px-2 py-0.5 rounded bg-[#141A2E] border border-[#334155] text-[11px] font-mono-num text-[#FCD34D]">sz159919</span>
+                <span class="px-2 py-0.5 rounded bg-[#141A2E] border border-[#334155] text-[11px] font-mono-num text-[#7DD3FC]">sh510050</span>
+                <span class="px-2 py-0.5 rounded bg-[#141A2E] border border-[#334155] text-[11px] font-mono-num text-[#7DD3FC]">sh588080</span>
+                <span class="px-2 py-0.5 rounded bg-[#141A2E] border border-[#334155] text-[11px] font-mono-num text-[#7DD3FC]">sz159915</span>
+              </div>
+              <div class="rounded-lg bg-[#060A17] border border-[#263148] p-2.5 text-[11px] text-[#94A3B8] leading-relaxed">
+                最近已核实沪深300收盘（公开行情）：12-21 <span class="font-mono-num text-[#CBD5E1]">3,987.46</span> · 12-22 <span class="font-mono-num text-[#CBD5E1]">3,956.55</span> · 12-23 <span class="font-mono-num text-[#CBD5E1]">3,929.45</span> · 12-24 <span class="font-mono-num text-[#CBD5E1]">3,929.50</span>。运行本地 <span class="font-mono-num text-[#FCD34D]">update_longdui.py</span> 可补齐当日 7 只 ETF 规模并自动刷新。
+              </div>
+            </div>
+          </section>
+
+          <!-- Observation Detail Table -->
+          <section class="panel-card p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-[#F8FAFC]">已核实观测明细（按日期倒序）</h2>
+                <p class="text-[11px] text-[#94A3B8]">θ(t) 列由原公式实时计算，悬停任意行可在上方双轴图同步定位</p>
+              </div>
+              <span id="obs-count-badge" class="font-mono-num text-[11px] font-semibold px-2 py-0.5 rounded bg-[#141A2E] text-[#CBD5E1] border border-[#334155]">35 行</span>
+            </div>
+            <div class="overflow-x-auto max-h-96 overflow-y-auto table-scroll">
+              <table class="w-full text-left border-collapse min-w-[560px]">
+                <thead class="sticky top-0 bg-[#0E1223] z-10">
+                  <tr class="border-b border-[#263148] text-[11px] uppercase tracking-wider text-[#94A3B8]">
+                    <th class="py-2.5 px-3 whitespace-nowrap">日期</th>
+                    <th class="py-2.5 px-3 text-right whitespace-nowrap">沪深300 P(t)</th>
+                    <th class="py-2.5 px-3 text-right whitespace-nowrap">篮子规模 B(t)（亿）</th>
+                    <th class="py-2.5 px-3 text-right whitespace-nowrap">公式计算 θ(t)</th>
+                    <th class="py-2.5 px-3 text-right whitespace-nowrap">日变动</th>
+                  </tr>
+                </thead>
+                <tbody id="theta-tbody" class="divide-y divide-[#1E293B]/80 text-xs sm:text-sm"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+
+        <!-- ======================================================= -->
+        <!-- PANEL 2: MEDIA PUSH RADAR                               -->
+        <!-- ======================================================= -->
+        <main id="panel-radar" role="tabpanel" aria-labelledby="tab-radar" class="hidden space-y-5">
+          <!-- KPI Strip -->
+          <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="kpi-card p-4">
+              <div class="text-xs text-[#94A3B8]">有效催化事件（去重后）</div>
+              <div id="kpi-events" class="font-mono-num text-3xl font-bold text-[#F8FAFC] mt-1">14</div>
+              <div class="text-[11px] text-[#4ADE80] mt-1">已过滤涨停播报与复盘</div>
+            </div>
+            <div class="kpi-card p-4">
+              <div class="text-xs text-[#94A3B8]">本周主推 TOP 1</div>
+              <div class="text-lg sm:text-xl font-bold text-[#FCD34D] leading-snug mt-1">人形机器人 / 物理 AI</div>
+              <div class="text-[11px] text-[#94A3B8] mt-1">4 条独立强催化</div>
+            </div>
+            <div class="kpi-card p-4">
+              <div class="text-xs text-[#94A3B8]">核心驱动类型占比</div>
+              <div class="font-mono-num text-3xl font-bold text-[#F8FAFC] mt-1">57%</div>
+              <div class="text-[11px] text-[#94A3B8] mt-1">产业催化 + 海外映射</div>
+            </div>
+            <div class="kpi-card p-4">
+              <div class="text-xs text-[#94A3B8]">已拦截典型噪音</div>
+              <div class="font-mono-num text-3xl font-bold text-[#FDA4AF] mt-1">8</div>
+              <div class="text-[11px] text-[#94A3B8] mt-1">早/午盘涨停与澄清</div>
+            </div>
+          </section>
+
+          <!-- Charts -->
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="panel-card lg:col-span-7 p-4 sm:p-5">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div>
+                  <h2 class="text-sm sm:text-base font-bold text-[#F8FAFC]">行业 / 概念独立催化事件分布</h2>
+                  <p class="text-[11px] text-[#94A3B8]">跨媒体同一事件仅计 1 次，反映真实推送密度</p>
+                </div>
+                <span class="text-[11px] font-mono-num px-2 py-0.5 rounded bg-[#141A2E] text-[#FCD34D] border border-[#334155]">TOP 5</span>
+              </div>
+              <div class="relative h-64">
+                <canvas id="sectorChart" aria-label="行业与概念独立催化事件分布图"></canvas>
+              </div>
+            </div>
+
+            <div class="panel-card lg:col-span-5 p-4 sm:p-5">
+              <div class="mb-3">
+                <h2 class="text-sm sm:text-base font-bold text-[#F8FAFC]">4 类真信号结构占比</h2>
+                <p class="text-[11px] text-[#94A3B8]">辨别行情由政策、产业、海外还是机构驱动</p>
+              </div>
+              <div class="relative h-64">
+                <canvas id="typeChart" aria-label="催化信号类型占比图"></canvas>
+              </div>
+            </div>
+          </section>
+
+          <!-- Sector Ranking Table -->
+          <section class="panel-card p-4 sm:p-5">
+            <div class="mb-3">
+              <h2 class="text-sm sm:text-base font-bold text-[#F8FAFC]">阶段主推板块 / 概念排行榜</h2>
+              <p class="text-[11px] text-[#94A3B8]">点击任意板块行可联动筛选下方精简三列清单</p>
+            </div>
+            <div class="overflow-x-auto table-scroll">
+              <table class="w-full text-left border-collapse min-w-[600px]">
+                <thead>
+                  <tr class="border-b border-[#263148] text-[11px] uppercase tracking-wider text-[#94A3B8] bg-[#141A2E]/60">
+                    <th class="py-2.5 px-3 whitespace-nowrap">行业 / 概念</th>
+                    <th class="py-2.5 px-3 text-center whitespace-nowrap">独立催化数</th>
+                    <th class="py-2.5 px-3 text-center whitespace-nowrap">主导驱动</th>
+                    <th class="py-2.5 px-3 whitespace-nowrap">阶段判断</th>
+                    <th class="py-2.5 px-3 whitespace-nowrap">核心提及股票</th>
+                  </tr>
+                </thead>
+                <tbody id="ranking-tbody" class="divide-y divide-[#1E293B]/80 text-xs sm:text-sm"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Clean 3-Column News Table -->
+          <section class="panel-card p-4 sm:p-5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-[#F8FAFC]">去噪精选催化新闻清单</h2>
+                <p class="text-[11px] text-[#94A3B8]">严格精简三列：新闻标题 · 涉及行业/概念 · 涉及股票</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="news-search" type="text" placeholder="搜索标题、行业或股票 (按 / 聚焦)" class="w-56 sm:w-64 px-3 py-1.5 rounded-lg bg-[#020617] border border-[#334155] text-xs sm:text-sm text-[#F8FAFC] placeholder-[#64748B] focus:border-[#F59E0B]" aria-label="搜索新闻标题、行业或股票" />
+                <button id="clear-filter-btn" type="button" class="ctrl-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#141A2E] hover:bg-[#1E293B] text-[#CBD5E1] border border-[#334155] whitespace-nowrap">全部</button>
+              </div>
+            </div>
+
+            <div id="sector-chips" class="flex flex-wrap gap-1.5"></div>
+
+            <div class="overflow-x-auto table-scroll">
+              <table class="w-full text-left border-collapse min-w-[580px]">
+                <thead>
+                  <tr class="border-b border-[#263148] text-[11px] uppercase tracking-wider text-[#94A3B8] bg-[#141A2E]/60">
+                    <th class="py-2.5 px-3">新闻标题</th>
+                    <th class="py-2.5 px-3 whitespace-nowrap">涉及行业 / 概念</th>
+                    <th class="py-2.5 px-3 whitespace-nowrap">涉及股票</th>
+                  </tr>
+                </thead>
+                <tbody id="news-tbody" class="divide-y divide-[#1E293B]/80 text-xs sm:text-sm"></tbody>
+              </table>
+            </div>
+            <div id="news-empty" class="hidden py-8 text-center text-xs sm:text-sm text-[#94A3B8]">
+              没有匹配的催化新闻，点击「全部」清空筛选。
+            </div>
+          </section>
+        </main>
+
+        <footer class="text-center text-[11px] text-[#64748B] pt-2 pb-4 border-t border-[#1E293B]/60">
+          Agent HQ · 消息面（whatshot-cn-stock-news）+ 资金面（θ 穿透率原公式复刻）· 估算值仅作研究跟踪，不构成投资建议。
+        </footer>
+      </div>
+    </div>
   </div>
 
-  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-lg bg-[#182034] border border-[#F59E0B]/60 text-xs sm:text-sm text-white shadow-2xl" role="status" aria-live="polite"></div>
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-lg bg-[#141A2E] border border-[#F59E0B]/60 text-xs sm:text-sm text-[#F8FAFC] shadow-2xl" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
-      const catalystNews = [
-        {
-          date: "12-24",
-          title: "美国 Figure 推出「The Loop」机群级训练设施（部署 400 台 Figure 03 人形机器人）",
-          sector: "人形机器人 / 物理AI",
-          type: "海外映射",
-          stocks: "斯菱智驱、恒工精密、翔楼新材"
-        },
-        {
-          date: "12-24",
-          title: "Kimi 组建团队探索具身智能方向，引发人形机器人与数据采集催化",
-          sector: "人形机器人 / 物理AI",
-          type: "产业催化",
-          stocks: "—"
-        },
-        {
-          date: "12-23",
-          title: "谐波减速器涨价，机构研报提示关注切入特斯拉供应链的钕铁硼磁材与训练数据龙头",
-          sector: "人形机器人 / 物理AI",
-          type: "机构吹风",
-          stocks: "—"
-        },
-        {
-          date: "12-20",
-          title: "特斯拉正为 Optimus 人形机器人进行大规模数据训练",
-          sector: "人形机器人 / 物理AI",
-          type: "海外映射",
-          stocks: "—"
-        },
-        {
-          date: "12-23",
-          title: "美国国会审议通过《2026年出口管制现代化法案》（MATCH 法案），压制半导体与科技链",
-          sector: "半导体 / 算力硬件",
-          type: "海外映射",
-          stocks: "中际旭创、新易盛、东山精密、沪电股份"
-        },
-        {
-          date: "12-23",
-          title: "SEMI 预测 2026 年全球半导体设备销售额增长 35.1%，支撑光刻机/光刻胶景气预期",
-          sector: "半导体 / 算力硬件",
-          type: "机构吹风",
-          stocks: "东方嘉盛、西陇科学、华亚智能"
-        },
-        {
-          date: "12-24",
-          title: "央行潘功胜与证监会吴清会谈：优化类「平准基金」功能、完善稳市机制与互联互通",
-          sector: "宏观政策 / 资本市场",
-          type: "政策/监管",
-          stocks: "—"
-        },
-        {
-          date: "12-24",
-          title: "高盛 2027 中国股市策略展望上调港股至超配，预计沪深 300 与 MSCI 中国盈利双修复",
-          sector: "宏观政策 / 资本市场",
-          type: "机构吹风",
-          stocks: "—"
-        },
-        {
-          date: "12-19",
-          title: "前 11 个月证券交易印花税数据引发市场关注，全年能否刷新历史纪录",
-          sector: "宏观政策 / 资本市场",
-          type: "政策/监管",
-          stocks: "—"
-        },
-        {
-          date: "12-24",
-          title: "山西德鑫化工发生爆炸，其 DNCB 产能占比高，引发染料板块供给收紧预期",
-          sector: "化工 / 周期能源",
-          type: "产业催化",
-          stocks: "浙江龙盛、闰土股份、善水科技"
-        },
-        {
-          date: "12-23",
-          title: "隔夜国际油价大幅跳涨（WTI +3.27%、布伦特 +3.63%），催化油气开采与煤炭方向",
-          sector: "化工 / 周期能源",
-          type: "海外映射",
-          stocks: "山东墨龙、淮北矿业"
-        },
-        {
-          date: "12-23",
-          title: "商务部公布 1–11 月社零数据（粮油食品 +5.8%、饮料 +4.6%），支撑消费防御基本面",
-          sector: "大消费 / 政策",
-          type: "政策/监管",
-          stocks: "安记食品、同庆楼、好当家、东方海洋"
-        },
-        {
-          date: "12-21",
-          title: "明年政策基调明确「防止收缩性政策」并推进数据基础设施三年行动",
-          sector: "大消费 / 政策",
-          type: "政策/监管",
-          stocks: "—"
-        },
-        {
-          date: "12-24",
-          title: "重庆钢铁公告将回购资金总额上调至 5–10 亿元（12/18 首次提议）",
-          sector: "化工 / 周期能源",
-          type: "产业催化",
-          stocks: "重庆钢铁、鞍钢股份、酒钢宏兴"
-        }
-      ];
-
-      const sectors = [
-        { name: "人形机器人 / 物理AI", count: 4, driver: "海外映射 + 产业", stage: "持续升温（主线）", stageCls: "bg-[#F43F5E]/20 text-[#FDA4AF] border-[#F43F5E]/40", stocks: "斯菱智驱、恒工精密、翔楼新材" },
-        { name: "宏观政策 / 资本市场", count: 3, driver: "政策 + 机构吹风", stage: "托底定调", stageCls: "bg-[#F59E0B]/20 text-[#FCD34D] border-[#F59E0B]/40", stocks: "—" },
-        { name: "化工 / 周期能源", count: 3, driver: "产业 + 海外油价", stage: "事件脉冲", stageCls: "bg-[#14B8A6]/20 text-[#5EEAD4] border-[#14B8A6]/40", stocks: "浙江龙盛、闰土股份、山东墨龙、重庆钢铁" },
-        { name: "半导体 / 算力硬件", count: 2, driver: "海外法案 vs 景气", stage: "多空分歧", stageCls: "bg-[#3B82F6]/20 text-[#93C5FD] border-[#3B82F6]/40", stocks: "中际旭创、东方嘉盛、西陇科学" },
-        { name: "大消费 / 政策", count: 2, driver: "政策数据支撑", stage: "防御配置", stageCls: "bg-white/10 text-[#E2E8F0] border-white/20", stocks: "安记食品、同庆楼、好当家" }
-      ];
-
-      let activeSector = "ALL";
-      let query = "";
-
       function showToast(msg) {
         const el = document.getElementById("toast");
         el.textContent = msg;
@@ -344,100 +564,407 @@
         showToast._t = setTimeout(() => el.classList.add("hidden"), 2600);
       }
 
-      // KPIs
+      // ===== Navigation / Tabs =====
+      const tabLongdui = document.getElementById("tab-longdui");
+      const tabRadar = document.getElementById("tab-radar");
+      const panelLongdui = document.getElementById("panel-longdui");
+      const panelRadar = document.getElementById("panel-radar");
+      const pageTitle = document.getElementById("page-title");
+      const pageSubtitle = document.getElementById("page-subtitle");
+
+      let radarChartsReady = false;
+      let thetaChart = null;
+
+      function switchTab(target) {
+        const isLongdui = target === "longdui";
+        tabLongdui.setAttribute("aria-selected", String(isLongdui));
+        tabRadar.setAttribute("aria-selected", String(!isLongdui));
+        panelLongdui.classList.toggle("hidden", !isLongdui);
+        panelRadar.classList.toggle("hidden", isLongdui);
+
+        if (isLongdui) {
+          pageTitle.textContent = "龙队穿透率跟踪";
+          pageSubtitle.textContent = "原公式 1:1 复刻 · 汇金+社保直接持有与 7 只核心宽基 ETF 间接持有占沪深300调整市值比例";
+          if (thetaChart) thetaChart.resize();
+        } else {
+          pageTitle.textContent = "A 股媒体主推板块与概念雷达";
+          pageSubtitle.textContent = "统计周期：2026-12-18 至 12-24 · 已剔除早/午盘涨停、复盘与例行澄清公告";
+          if (!radarChartsReady) {
+            initRadarCharts();
+            radarChartsReady = true;
+          }
+        }
+      }
+
+      tabLongdui.addEventListener("click", () => switchTab("longdui"));
+      tabRadar.addEventListener("click", () => switchTab("radar"));
+
+      // Keyboard shortcuts (ignore while typing in inputs)
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        if (e.key === "1") switchTab("longdui");
+        else if (e.key === "2") switchTab("radar");
+        else if (e.key === "/") {
+          e.preventDefault();
+          switchTab("radar");
+          setTimeout(() => document.getElementById("news-search").focus(), 40);
+        }
+      });
+
+      // ===== TAB 1 DATA: LONGDUI PENETRATION =====
+      const ANCHOR = {
+        date: "2026-11-26",
+        D0: 1551.95,
+        X0: 4123.77,
+        B0: 7890.82,
+        P0: 3900.55,
+        DEN0: 221986
+      };
+
+      function calcTheta(p, b) {
+        const safeP = Number(p);
+        const safeB = Number(b);
+        if (!Number.isFinite(safeP) || !Number.isFinite(safeB) || safeP <= 0 || safeB <= 0) return null;
+        const ratioP = safeP / ANCHOR.P0;
+        const ratioB = safeB / ANCHOR.B0;
+        const direct = ANCHOR.D0 * ratioP;
+        const etf = ANCHOR.X0 * ratioB;
+        const den = ANCHOR.DEN0 * ratioP;
+        return { direct, etf, den, total: direct + etf, theta: ((direct + etf) / den) * 100 };
+      }
+
+      const anchorTheta = calcTheta(ANCHOR.P0, ANCHOR.B0).theta;
+
+      const rawHistory = [
+        ["2026-10-30", 3985.50, 5205.69],
+        ["2026-11-02", 4016.92, 5454.38],
+        ["2026-11-03", 4008.87, 5940.37],
+        ["2026-11-04", 4101.34, 6322.44],
+        ["2026-11-05", 4113.41, 6374.68],
+        ["2026-11-06", 4054.28, 6290.45],
+        ["2026-11-09", 4056.11, 6313.49],
+        ["2026-11-10", 4059.11, 6317.17],
+        ["2026-11-11", 4075.71, 6331.18],
+        ["2026-11-12", 4043.93, 6240.38],
+        ["2026-11-13", 4016.29, 6152.35],
+        ["2026-11-16", 3979.80, 6207.48],
+        ["2026-11-17", 3976.46, 6322.70],
+        ["2026-11-18", 3983.77, 6499.60],
+        ["2026-11-19", 3984.84, 6898.37],
+        ["2026-11-20", 3954.57, 7553.88],
+        ["2026-11-23", 3958.29, 7652.51],
+        ["2026-11-24", 3963.82, 7622.62],
+        ["2026-11-25", 3898.24, 7815.54],
+        ["2026-11-26", 3900.55, 7890.82],
+        ["2026-11-27", 4063.06, 8479.83],
+        ["2026-11-30", 4114.32, 8538.12],
+        ["2026-12-01", 4082.27, 8476.21],
+        ["2026-12-02", 4076.09, 8489.94],
+        ["2026-12-03", 4059.93, 8442.65],
+        ["2026-12-04", 4005.79, 8512.60],
+        ["2026-12-07", 3994.11, 8566.78],
+        ["2026-12-08", 4013.84, 8630.68],
+        ["2026-12-09", 3995.85, 8650.16],
+        ["2026-12-10", 4016.95, 8711.03],
+        ["2026-12-11", 3989.75, 8719.63],
+        ["2026-12-14", 3998.25, 8777.77],
+        ["2026-12-15", 3991.33, 8808.31],
+        ["2026-12-16", 3995.20, 8875.20],
+        ["2026-12-17", 3992.54, 8932.18],
+        ["2026-12-18", 3990.70, 9072.76],
+        ["2026-12-21", 3987.46, 9127.37],
+        ["2026-12-22", 3956.55, 9168.99],
+        ["2026-12-23", 3929.45, 9214.38],
+        ["2026-12-24", 3929.50, 9338.28]
+      ];
+
+      const series = rawHistory.map((row, idx) => {
+        const [date, csi, basket] = row;
+        const res = calcTheta(csi, basket);
+        const prev = idx > 0 ? calcTheta(rawHistory[idx - 1][1], rawHistory[idx - 1][2]).theta : null;
+        return { date, csi, basket, theta: res.theta, delta: prev !== null ? res.theta - prev : null };
+      });
+
+      let currentRange = "all";
+      let showCsi = true;
+
+      function getActiveSlice() {
+        if (currentRange === "10") return series.slice(-10);
+        if (currentRange === "20") return series.slice(-20);
+        return series;
+      }
+
+      function renderThetaChart() {
+        const data = getActiveSlice();
+        const labels = data.map((d) => d.date.slice(5));
+        const thetaVals = data.map((d) => Number(d.theta.toFixed(4)));
+        const csiVals = data.map((d) => d.csi);
+
+        const ctx = document.getElementById("thetaChart").getContext("2d");
+        if (thetaChart) thetaChart.destroy();
+
+        const datasets = [{
+          label: "穿透率 θ(t) (%)",
+          data: thetaVals,
+          borderColor: "#F59E0B",
+          backgroundColor: "rgba(245, 158, 11, 0.12)",
+          borderWidth: 2.5,
+          pointRadius: 2.5,
+          pointHoverRadius: 6,
+          pointBackgroundColor: "#F59E0B",
+          fill: true,
+          tension: 0.25,
+          yAxisID: "y"
+        }];
+
+        if (showCsi) {
+          datasets.push({
+            label: "沪深300指数",
+            data: csiVals,
+            borderColor: "#38BDF8",
+            backgroundColor: "transparent",
+            borderWidth: 1.8,
+            borderDash: [4, 3],
+            pointRadius: 1.5,
+            pointHoverRadius: 5,
+            tension: 0.25,
+            yAxisID: "y1"
+          });
+        }
+
+        thetaChart = new Chart(ctx, {
+          type: "line",
+          data: { labels, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: { labels: { color: "#E2E8F0", font: { family: "Fira Sans", size: 12 }, boxWidth: 14 } },
+              tooltip: {
+                backgroundColor: "#060A17",
+                borderColor: "rgba(245, 158, 11, 0.5)",
+                borderWidth: 1,
+                titleColor: "#F8FAFC",
+                bodyColor: "#E2E8F0",
+                callbacks: {
+                  title: (items) => data[items[0].dataIndex].date + (data[items[0].dataIndex].date === ANCHOR.date ? "（锚点）" : ""),
+                  label: (item) => item.datasetIndex === 0
+                    ? ` 穿透率 θ(t)：${Number(item.raw).toFixed(2)}%`
+                    : ` 沪深300：${Number(item.raw).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { color: "#94A3B8", font: { family: "Fira Code", size: 11 }, maxTicksLimit: 10 }, grid: { color: "rgba(148, 163, 184, 0.08)" } },
+              y: {
+                position: "left",
+                ticks: { color: "#FCD34D", font: { family: "Fira Code", size: 11 }, callback: (v) => `${Number(v).toFixed(2)}%` },
+                grid: { color: "rgba(148, 163, 184, 0.1)" }
+              },
+              y1: {
+                display: showCsi,
+                position: "right",
+                ticks: { color: "#7DD3FC", font: { family: "Fira Code", size: 11 } },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
+
+      function renderThetaTable() {
+        const data = [...getActiveSlice()].reverse();
+        const tbody = document.getElementById("theta-tbody");
+        document.getElementById("obs-count-badge").textContent = `${data.length} 行`;
+
+        tbody.innerHTML = data.map((d, revIdx) => {
+          const chartIdx = data.length - 1 - revIdx;
+          let deltaHtml = `<span class="text-[#64748B]">—</span>`;
+          if (d.delta !== null) {
+            const r = Number(d.delta.toFixed(2));
+            if (r > 0) deltaHtml = `<span class="text-[#FDA4AF] font-semibold">▲ +${d.delta.toFixed(2)}pp</span>`;
+            else if (r < 0) deltaHtml = `<span class="text-[#4ADE80] font-semibold">▼ ${d.delta.toFixed(2)}pp</span>`;
+            else deltaHtml = `<span class="text-[#94A3B8]">0.00pp</span>`;
+          }
+          const badge = d.date === ANCHOR.date
+            ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#F59E0B]/20 text-[#FCD34D] border border-[#F59E0B]/35">锚点</span>`
+            : "";
+
+          return `
+            <tr data-chart-idx="${chartIdx}" class="hover:bg-[#F59E0B]/10 transition-colors cursor-pointer">
+              <td class="py-2 px-3 text-[#F8FAFC] whitespace-nowrap font-mono-num">${d.date}${badge}</td>
+              <td class="py-2 px-3 text-right text-[#CBD5E1] font-mono-num">${d.csi.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              <td class="py-2 px-3 text-right text-[#CBD5E1] font-mono-num">${d.basket.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              <td class="py-2 px-3 text-right font-bold text-[#FCD34D] font-mono-num">${d.theta.toFixed(2)}%</td>
+              <td class="py-2 px-3 text-right font-mono-num whitespace-nowrap">${deltaHtml}</td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll("tr[data-chart-idx]").forEach((tr) => {
+          tr.addEventListener("mouseenter", () => {
+            if (!thetaChart) return;
+            const i = Number(tr.dataset.chartIdx);
+            const activeElements = thetaChart.data.datasets.map((_, dsIdx) => ({ datasetIndex: dsIdx, index: i }));
+            thetaChart.setActiveElements(activeElements);
+            thetaChart.tooltip.setActiveElements(activeElements, { x: 0, y: 0 });
+            thetaChart.update("none");
+          });
+        });
+      }
+
+      document.querySelectorAll(".range-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentRange = btn.dataset.range;
+          document.querySelectorAll(".range-btn").forEach((b) => {
+            const active = b.dataset.range === currentRange;
+            b.className = `ctrl-btn range-btn px-2.5 py-1 rounded-md text-xs border ${
+              active ? "font-semibold bg-[#F59E0B] text-[#020617] border-[#F59E0B]" : "font-medium bg-[#141A2E] text-[#94A3B8] border-[#263148]"
+            }`;
+          });
+          renderThetaChart();
+          renderThetaTable();
+        });
+      });
+
+      document.getElementById("toggle-csi-btn").addEventListener("click", (e) => {
+        showCsi = !showCsi;
+        e.currentTarget.textContent = showCsi ? "隐藏沪深300" : "显示沪深300";
+        renderThetaChart();
+      });
+
+      // Calculator
+      const calcCsi = document.getElementById("calc-csi");
+      const calcBasket = document.getElementById("calc-basket");
+      function updateCalc() {
+        const res = calcTheta(calcCsi.value, calcBasket.value);
+        if (!res) {
+          document.getElementById("out-theta").textContent = "—";
+          document.getElementById("out-diff-anchor").textContent = "请输入大于 0 的数值";
+          document.getElementById("out-direct").textContent = "—";
+          document.getElementById("out-etf").textContent = "—";
+          document.getElementById("out-den").textContent = "—";
+          return;
+        }
+        const diff = res.theta - anchorTheta;
+        document.getElementById("out-theta").textContent = `${res.theta.toFixed(2)}%`;
+        const diffEl = document.getElementById("out-diff-anchor");
+        diffEl.textContent = `较锚点 ${diff >= 0 ? "+" : ""}${diff.toFixed(2)}pp`;
+        diffEl.className = `font-mono-num text-[10px] mt-0.5 ${diff >= 0 ? "text-[#FDA4AF]" : "text-[#4ADE80]"}`;
+        document.getElementById("out-direct").textContent = `${res.direct.toLocaleString("zh-CN", { maximumFractionDigits: 1 })}亿`;
+        document.getElementById("out-etf").textContent = `${res.etf.toLocaleString("zh-CN", { maximumFractionDigits: 1 })}亿`;
+        document.getElementById("out-den").textContent = `${Math.round(res.den).toLocaleString("zh-CN")}亿`;
+      }
+      calcCsi.addEventListener("input", updateCalc);
+      calcBasket.addEventListener("input", updateCalc);
+      document.getElementById("preset-1217").addEventListener("click", () => {
+        calcCsi.value = "3992.54";
+        calcBasket.value = "8932.18";
+        updateCalc();
+      });
+      document.getElementById("preset-anchor").addEventListener("click", () => {
+        calcCsi.value = "3900.55";
+        calcBasket.value = "7890.82";
+        updateCalc();
+      });
+
+      // ===== TAB 2 DATA: MEDIA PUSH RADAR =====
+      const catalystNews = [
+        { date: "12-24", title: "美国 Figure 推出「The Loop」机群级训练设施（部署 400 台 Figure 03 人形机器人）", sector: "人形机器人 / 物理AI", type: "海外映射", stocks: "斯菱智驱、恒工精密、翔楼新材" },
+        { date: "12-24", title: "Kimi 组建团队探索具身智能方向，引发人形机器人与数据采集催化", sector: "人形机器人 / 物理AI", type: "产业催化", stocks: "—" },
+        { date: "12-23", title: "谐波减速器涨价，机构研报提示关注切入特斯拉供应链的钕铁硼磁材与训练数据龙头", sector: "人形机器人 / 物理AI", type: "机构吹风", stocks: "—" },
+        { date: "12-20", title: "特斯拉正为 Optimus 人形机器人进行大规模数据训练", sector: "人形机器人 / 物理AI", type: "海外映射", stocks: "—" },
+        { date: "12-23", title: "美国国会审议通过《2026年出口管制现代化法案》（MATCH 法案），压制半导体与科技链", sector: "半导体 / 算力硬件", type: "海外映射", stocks: "中际旭创、新易盛、东山精密、沪电股份" },
+        { date: "12-23", title: "SEMI 预测 2026 年全球半导体设备销售额增长 35.1%，支撑光刻机/光刻胶景气预期", sector: "半导体 / 算力硬件", type: "机构吹风", stocks: "东方嘉盛、西陇科学、华亚智能" },
+        { date: "12-24", title: "央行潘功胜与证监会吴清会谈：优化类「平准基金」功能、完善稳市机制与互联互通", sector: "宏观政策 / 资本市场", type: "政策/监管", stocks: "—" },
+        { date: "12-24", title: "高盛 2027 中国股市策略展望上调港股至超配，预计沪深 300 与 MSCI 中国盈利双修复", sector: "宏观政策 / 资本市场", type: "机构吹风", stocks: "—" },
+        { date: "12-19", title: "前 11 个月证券交易印花税数据引发市场关注，全年能否刷新历史纪录", sector: "宏观政策 / 资本市场", type: "政策/监管", stocks: "—" },
+        { date: "12-24", title: "山西德鑫化工发生爆炸，其 DNCB 产能占比高，引发染料板块供给收紧预期", sector: "化工 / 周期能源", type: "产业催化", stocks: "浙江龙盛、闰土股份、善水科技" },
+        { date: "12-23", title: "隔夜国际油价大幅跳涨（WTI +3.27%、布伦特 +3.63%），催化油气开采与煤炭方向", sector: "化工 / 周期能源", type: "海外映射", stocks: "山东墨龙、淮北矿业" },
+        { date: "12-23", title: "商务部公布 1–11 月社零数据（粮油食品 +5.8%、饮料 +4.6%），支撑消费防御基本面", sector: "大消费 / 政策", type: "政策/监管", stocks: "安记食品、同庆楼、好当家、东方海洋" },
+        { date: "12-21", title: "明年政策基调明确「防止收缩性政策」并推进数据基础设施三年行动", sector: "大消费 / 政策", type: "政策/监管", stocks: "—" },
+        { date: "12-24", title: "重庆钢铁公告将回购资金总额上调至 5–10 亿元（12/18 首次提议）", sector: "化工 / 周期能源", type: "产业催化", stocks: "重庆钢铁、鞍钢股份、酒钢宏兴" }
+      ];
+
+      const sectors = [
+        { name: "人形机器人 / 物理AI", count: 4, driver: "海外映射 + 产业", stage: "持续升温", stageCls: "bg-[#F43F5E]/15 text-[#FDA4AF] border-[#F43F5E]/35", stocks: "斯菱智驱、恒工精密、翔楼新材" },
+        { name: "宏观政策 / 资本市场", count: 3, driver: "政策 + 机构吹风", stage: "托底定调", stageCls: "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/35", stocks: "—" },
+        { name: "化工 / 周期能源", count: 3, driver: "产业 + 海外油价", stage: "事件脉冲", stageCls: "bg-[#22C55E]/15 text-[#4ADE80] border-[#22C55E]/35", stocks: "浙江龙盛、闰土股份、山东墨龙、重庆钢铁" },
+        { name: "半导体 / 算力硬件", count: 2, driver: "海外法案 vs 景气", stage: "多空分歧", stageCls: "bg-[#38BDF8]/15 text-[#7DD3FC] border-[#38BDF8]/35", stocks: "中际旭创、东方嘉盛、西陇科学" },
+        { name: "大消费 / 政策", count: 2, driver: "政策数据支撑", stage: "防御配置", stageCls: "bg-white/10 text-[#CBD5E1] border-white/20", stocks: "安记食品、同庆楼、好当家" }
+      ];
+
+      let activeSector = "ALL";
+      let query = "";
       document.getElementById("kpi-events").textContent = catalystNews.length;
 
-      // Charts
-      const sectorCtx = document.getElementById("sectorChart").getContext("2d");
-      new Chart(sectorCtx, {
-        type: "bar",
-        data: {
-          labels: sectors.map((s) => s.name),
-          datasets: [{
-            label: "独立催化事件数",
-            data: sectors.map((s) => s.count),
-            backgroundColor: ["#F43F5E", "#F59E0B", "#14B8A6", "#3B82F6", "#64748B"],
-            borderRadius: 6,
-            barThickness: 22
-          }]
-        },
-        options: {
-          indexAxis: "y",
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: "#0B0F19",
-              borderColor: "rgba(245, 158, 11, 0.4)",
-              borderWidth: 1,
-              titleColor: "#F1F5F9",
-              bodyColor: "#FCD34D"
-            }
+      function initRadarCharts() {
+        const sectorCtx = document.getElementById("sectorChart").getContext("2d");
+        new Chart(sectorCtx, {
+          type: "bar",
+          data: {
+            labels: sectors.map((s) => s.name),
+            datasets: [{
+              label: "独立催化事件数",
+              data: sectors.map((s) => s.count),
+              backgroundColor: ["#F43F5E", "#F59E0B", "#22C55E", "#38BDF8", "#64748B"],
+              borderRadius: 6,
+              barThickness: 22
+            }]
           },
-          scales: {
-            x: {
-              beginAtZero: true,
-              ticks: { color: "#94A3B8", stepSize: 1 },
-              grid: { color: "rgba(148, 163, 184, 0.1)" }
-            },
-            y: {
-              ticks: { color: "#E2E8F0", font: { size: 12 } },
-              grid: { display: false }
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, ticks: { color: "#94A3B8", stepSize: 1, font: { family: "Fira Code" } }, grid: { color: "rgba(148, 163, 184, 0.1)" } },
+              y: { ticks: { color: "#E2E8F0", font: { family: "Fira Sans", size: 12 } }, grid: { display: false } }
             }
           }
-        }
-      });
+        });
 
-      const typeCounts = catalystNews.reduce((acc, item) => {
-        acc[item.type] = (acc[item.type] || 0) + 1;
-        return acc;
-      }, {});
-      const typeCtx = document.getElementById("typeChart").getContext("2d");
-      new Chart(typeCtx, {
-        type: "doughnut",
-        data: {
-          labels: Object.keys(typeCounts),
-          datasets: [{
-            data: Object.values(typeCounts),
-            backgroundColor: ["#F43F5E", "#F59E0B", "#14B8A6", "#3B82F6"],
-            borderColor: "#121826",
-            borderWidth: 3
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: "62%",
-          plugins: {
-            legend: {
-              position: "bottom",
-              labels: { color: "#E2E8F0", boxWidth: 12, padding: 14, font: { size: 12 } }
-            }
+        const typeCounts = catalystNews.reduce((acc, item) => {
+          acc[item.type] = (acc[item.type] || 0) + 1;
+          return acc;
+        }, {});
+        new Chart(document.getElementById("typeChart").getContext("2d"), {
+          type: "doughnut",
+          data: {
+            labels: Object.keys(typeCounts),
+            datasets: [{
+              data: Object.values(typeCounts),
+              backgroundColor: ["#F43F5E", "#F59E0B", "#22C55E", "#38BDF8"],
+              borderColor: "#0E1223",
+              borderWidth: 3
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "64%",
+            plugins: { legend: { position: "bottom", labels: { color: "#E2E8F0", boxWidth: 12, padding: 14, font: { family: "Fira Sans", size: 12 } } } }
           }
-        }
-      });
+        });
+      }
 
       function renderRanking() {
         const tbody = document.getElementById("ranking-tbody");
         tbody.innerHTML = sectors.map((s) => `
-          <tr data-pick="${s.name}" class="btn-pill hover:bg-white/[0.04] ${activeSector === s.name ? "bg-[#F59E0B]/10" : ""}">
-            <td class="py-2.5 px-3 font-semibold text-white whitespace-nowrap">${s.name}</td>
-            <td class="py-2.5 px-3 text-center font-bold text-[#FCD34D] tabular-nums">${s.count}</td>
+          <tr data-pick="${s.name}" class="ctrl-btn hover:bg-white/[0.04] ${activeSector === s.name ? "bg-[#F59E0B]/10" : ""}">
+            <td class="py-2.5 px-3 font-semibold text-[#F8FAFC] whitespace-nowrap">${s.name}</td>
+            <td class="py-2.5 px-3 text-center font-mono-num font-bold text-[#FCD34D]">${s.count}</td>
             <td class="py-2.5 px-3 text-center text-[#CBD5E1] whitespace-nowrap">${s.driver}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap">
-              <span class="inline-flex px-2 py-0.5 rounded text-[11px] font-semibold border ${s.stageCls}">${s.stage}</span>
-            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded text-[11px] font-semibold border ${s.stageCls}">${s.stage}</span></td>
             <td class="py-2.5 px-3 text-[#94A3B8]">${s.stocks}</td>
           </tr>
         `).join("");
-
         tbody.querySelectorAll("tr[data-pick]").forEach((tr) => {
           tr.addEventListener("click", () => {
             activeSector = activeSector === tr.dataset.pick ? "ALL" : tr.dataset.pick;
-            renderChips();
-            renderRanking();
-            renderNews();
+            renderChips(); renderRanking(); renderNews();
           });
         });
       }
@@ -447,19 +974,14 @@
         const all = ["ALL", ...sectors.map((s) => s.name)];
         wrap.innerHTML = all.map((name) => {
           const active = activeSector === name;
-          return `<button data-chip="${name}" class="btn-pill px-2.5 py-1 rounded-md text-xs font-medium border ${
-            active
-              ? "bg-[#F59E0B] text-[#0B0F19] border-[#F59E0B]"
-              : "bg-white/[0.03] text-[#94A3B8] border-white/10 hover:text-white"
+          return `<button type="button" data-chip="${name}" class="ctrl-btn px-2.5 py-1 rounded-md text-xs font-medium border ${
+            active ? "bg-[#F59E0B] text-[#020617] border-[#F59E0B]" : "bg-[#141A2E] text-[#94A3B8] border-[#263148] hover:text-[#F8FAFC]"
           }">${name === "ALL" ? "全部板块" : name}</button>`;
         }).join("");
-
         wrap.querySelectorAll("button[data-chip]").forEach((btn) => {
           btn.addEventListener("click", () => {
             activeSector = btn.dataset.chip;
-            renderChips();
-            renderRanking();
-            renderNews();
+            renderChips(); renderRanking(); renderNews();
           });
         });
       }
@@ -475,56 +997,47 @@
           }
           return true;
         });
-
         if (!filtered.length) {
           tbody.innerHTML = "";
           empty.classList.remove("hidden");
           return;
         }
         empty.classList.add("hidden");
-
         tbody.innerHTML = filtered.map((n) => `
           <tr class="hover:bg-white/[0.03]">
-            <td class="py-2.5 px-3 text-[#F1F5F9] leading-relaxed">
-              <span class="text-[11px] font-semibold text-[#64748B] mr-1.5 tabular-nums">${n.date}</span>
+            <td class="py-2.5 px-3 text-[#F8FAFC] leading-relaxed">
+              <span class="font-mono-num text-[11px] font-medium text-[#64748B] mr-1.5">${n.date}</span>
               <span>${n.title}</span>
             </td>
             <td class="py-2.5 px-3 whitespace-nowrap">
-              <span class="inline-flex px-2 py-0.5 rounded text-[11px] font-medium bg-white/[0.06] text-[#FCD34D] border border-white/10">${n.sector}</span>
+              <span class="inline-flex px-2 py-0.5 rounded text-[11px] font-medium bg-[#141A2E] text-[#FCD34D] border border-[#334155]">${n.sector}</span>
             </td>
             <td class="py-2.5 px-3 text-[#CBD5E1] text-xs">${n.stocks}</td>
           </tr>
         `).join("");
       }
 
-      // Controls
-      document.getElementById("toggle-noise-btn").addEventListener("click", () => {
-        document.getElementById("noise-drawer").classList.toggle("hidden");
-      });
-
       document.getElementById("news-search").addEventListener("input", (e) => {
         query = e.target.value.trim().toLowerCase();
         renderNews();
       });
-
       document.getElementById("clear-filter-btn").addEventListener("click", () => {
         activeSector = "ALL";
         query = "";
         document.getElementById("news-search").value = "";
-        renderChips();
-        renderRanking();
-        renderNews();
+        renderChips(); renderRanking(); renderNews();
       });
 
-      document.getElementById("copy-share-btn").addEventListener("click", () => {
+      // Drawer & Share handlers (mobile + desktop sidebar)
+      function toggleDrawer() {
+        document.getElementById("noise-drawer").classList.toggle("hidden");
+      }
+      function copySummary() {
         const text = [
-          "【A股媒体主推板块与概念雷达 | 2026-12-18 至 12-24（去噪催化版）】",
-          "已剔除早/午盘涨停、复盘、封板率与例行澄清公告，仅保留政策/产业/海外映射/机构吹风。",
-          "",
-          "TOP 主推板块：",
-          ...sectors.map((s, i) => `${i + 1}. ${s.name}｜${s.count}条强催化｜${s.stage}｜${s.stocks}`),
-          "",
-          "数据覆盖：财联社、东方财富、同花顺等头部财经媒体公开报道。"
+          "【A-Share Radar | 媒体主推雷达 + 龙队穿透率跟踪】",
+          "1) 资金面：穿透率 θ(t) 最新参考 2.85%（2026-12-23，▲+0.07pp，距 11-26 锚点 +0.30pp）；12-17 公式验算 2.75%（误差 0.00pp）。",
+          "2) 消息面（12-18 至 12-24 去噪主线）：",
+          ...sectors.map((s, i) => `   ${i + 1}. ${s.name}｜${s.count}条强催化｜${s.stage}`)
         ].join("\n");
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(
@@ -534,8 +1047,7 @@
         } else {
           fallbackCopy(text);
         }
-      });
-
+      }
       function fallbackCopy(text) {
         const ta = document.createElement("textarea");
         ta.value = text;
@@ -552,6 +1064,54 @@
         document.body.removeChild(ta);
       }
 
+      document.getElementById("toggle-noise-btn").addEventListener("click", toggleDrawer);
+      document.getElementById("toggle-noise-btn-side").addEventListener("click", toggleDrawer);
+      document.getElementById("copy-share-btn").addEventListener("click", copySummary);
+      document.getElementById("copy-share-btn-side").addEventListener("click", copySummary);
+
+      function syncHeroFromLatest() {
+        if (!series.length) return;
+        const last = series[series.length - 1];
+        const prev = series.length > 1 ? series[series.length - 2] : null;
+        const diffAnchor = last.theta - anchorTheta;
+        const diffOriginPct = ((last.theta - 3.52) / 3.52) * 100;
+        const mmdd = last.date.slice(5);
+        const sideBadge = document.getElementById("side-theta-badge");
+        if (sideBadge) sideBadge.textContent = last.theta.toFixed(2) + "%";
+        const mobDate = document.getElementById("mobile-date-badge");
+        if (mobDate) mobDate.textContent = mmdd;
+        const sideDate = document.getElementById("side-latest-date");
+        if (sideDate) sideDate.textContent = last.date;
+        const sideSpan = document.getElementById("side-range-span");
+        if (sideSpan) sideSpan.textContent = series[0].date.slice(5) + " → " + mmdd;
+        const heroNum = document.getElementById("hero-theta-num");
+        if (heroNum) heroNum.textContent = last.theta.toFixed(2);
+        const heroLabel = document.getElementById("hero-theta-label");
+        if (heroLabel) heroLabel.textContent = "最新穿透率 · " + last.date + " 收盘（交易所直连计算）";
+        const heroDelta = document.getElementById("hero-delta-pill");
+        if (heroDelta && prev) {
+          const d = last.theta - prev.theta;
+          heroDelta.textContent = (d >= 0 ? "▲ +" : "▼ ") + d.toFixed(2) + "pp 较 " + prev.date.slice(5);
+        }
+        const heroAnchor = document.getElementById("hero-anchor-diff");
+        if (heroAnchor) {
+          heroAnchor.innerHTML = '距 11-26 锚点（2.56%）<span class="' + (diffAnchor >= 0 ? "text-[#FDA4AF]" : "text-[#4ADE80]") + ' font-semibold">' + (diffAnchor >= 0 ? "+" : "") + diffAnchor.toFixed(2) + 'pp</span>';
+        }
+        const heroOrigin = document.getElementById("hero-origin-diff");
+        if (heroOrigin) {
+          heroOrigin.innerHTML = '较 2024-09-24 起点 3.52% · 相对 <span class="text-[#4ADE80] font-semibold">' + (diffOriginPct >= 0 ? "+" : "−") + Math.abs(diffOriginPct).toFixed(1) + '%</span>';
+        }
+        const allBtn = document.querySelector('.range-btn[data-range="all"]');
+        if (allBtn) allBtn.textContent = "全部(" + series.length + "日)";
+        calcCsi.value = last.csi.toFixed(2);
+        calcBasket.value = last.basket.toFixed(2);
+      }
+
+      // Initialize
+      syncHeroFromLatest();
+      renderThetaChart();
+      renderThetaTable();
+      updateCalc();
       renderChips();
       renderRanking();
       renderNews();

@@ -1,0 +1,52 @@
+name: Update Longdui Penetration Rate
+
+on:
+  schedule:
+    # 每个交易日（周一至周五）北京时间 20:30 运行（UTC 12:30），此时上交所/深交所份额与净值通常已披露
+    - cron: "30 12 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "起始日期 (YYYY-MM-DD 或 auto 自动从 index.html 最新日期开始)"
+        required: false
+        default: "auto"
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install AKShare
+        run: |
+          python -m pip install --upgrade pip
+          pip install akshare
+
+      - name: Run Longdui updater
+        run: |
+          START="${{ github.event.inputs.start_date || 'auto' }}"
+          python update_longdui.py --start "$START" --update-html
+
+      - name: Commit and push if updated
+        run: |
+          if git diff --quiet index.html; then
+            echo "index.html 无新交易日变化，跳过提交。"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          LATEST_DATE=$(grep -oE '\["[0-9]{4}-[0-9]{2}-[0-9]{2}"' index.html | tail -n 1 | tr -d '["')
+          git add index.html
+          git commit -m "chore: auto update longdui data to ${LATEST_DATE:-latest}"
+          git push
