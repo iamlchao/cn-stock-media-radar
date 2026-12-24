@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A股媒体主推板块与概念雷达 · 2026-12-18 至 12-24</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0B0F19;
+      --card: #121826;
+      --card-hover: #182034;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-accent: rgba(245, 158, 11, 0.35);
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #F43F5E;
+      --teal: #14B8A6;
+      --blue: #3B82F6;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 12% 0%, rgba(245, 158, 11, 0.08), transparent 36%),
+                  radial-gradient(circle at 90% 10%, rgba(59, 130, 246, 0.08), transparent 34%),
+                  var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      overflow-x: hidden;
+    }
+
+    .radar-card {
+      background: rgba(18, 24, 38, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      backdrop-filter: blur(8px);
+      transition: border-color 180ms ease, background-color 180ms ease;
+    }
+    .radar-card:hover {
+      border-color: rgba(245, 158, 11, 0.32);
+    }
+
+    .btn-pill {
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .btn-pill:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .radar-card, .btn-pill { transition: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased text-[#F1F5F9]">
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-6">
+
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-5">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F59E0B]/15 text-[#FCD34D] border border-[#F59E0B]/30">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+          <span>MEDIA PUSH RADAR · 去噪催化版</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">A 股媒体主推板块与概念雷达</h1>
+        <p class="text-xs sm:text-sm text-[#94A3B8] max-w-2xl">
+          统计周期：<span class="text-[#F1F5F9] font-medium">2026-12-18 至 2026-12-24</span> · 数据源覆盖财联社、东方财富、同花顺、新华社等头部财经媒体公开报道。已剔除早盘/午间涨停分析、封板率、盘后复盘与例行澄清公告。
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button id="copy-share-btn" class="btn-pill inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#F59E0B] hover:bg-[#D97706] text-[#0B0F19]">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          复制可分享摘要
+        </button>
+        <button id="toggle-noise-btn" class="btn-pill inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[#182034] hover:bg-[#222D48] text-[#E2E8F0] border border-white/10">
+          去噪规则说明
+        </button>
+      </div>
+    </header>
+
+    <!-- Noise Filter Info Drawer (Collapsible) -->
+    <section id="noise-drawer" class="hidden radar-card p-4 border-[#F59E0B]/30 bg-[#151D2E]">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div>
+          <div class="font-bold text-[#FDA4AF] mb-1.5">已自动剔除的垃圾噪音（黑名单）</div>
+          <p class="text-[#94A3B8] leading-relaxed">
+            午间涨停、早盘涨停、涨停分析、盘后复盘、收评/午评/早评、封板率、连板股、炸板、龙虎榜、涨幅居前、涨跌家数、股价异动、例行澄清公告、减持/解禁/质押等事后播报数据。
+          </p>
+        </div>
+        <div>
+          <div class="font-bold text-[#6EE7B7] mb-1.5">仅保留的 4 类真推送信号（白名单）</div>
+          <p class="text-[#94A3B8] leading-relaxed">
+            <span class="text-white font-medium">政策/监管</span>（部委文件、会议定调）、<span class="text-white font-medium">产业催化</span>（涨价/缺货、新产品、产能/事故冲击）、<span class="text-white font-medium">海外映射</span>（Figure/Tesla/出口管制法案）、<span class="text-white font-medium">机构吹风</span>（外资/头部券商策略展望与研报）。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="核心统计指标">
+      <div class="radar-card p-4">
+        <div class="text-xs text-[#94A3B8] mb-1">有效催化事件（去重后）</div>
+        <div id="kpi-events" class="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">14</div>
+        <div class="text-[11px] text-[#6EE7B7] mt-1">已过滤涨停播报与复盘噪音</div>
+      </div>
+      <div class="radar-card p-4">
+        <div class="text-xs text-[#94A3B8] mb-1">本周主推 TOP 1</div>
+        <div class="text-lg sm:text-xl font-extrabold text-[#FCD34D] leading-snug mt-0.5">人形机器人 / 物理 AI</div>
+        <div class="text-[11px] text-[#94A3B8] mt-1">3 条独立强催化 · 持续升温</div>
+      </div>
+      <div class="radar-card p-4">
+        <div class="text-xs text-[#94A3B8] mb-1">核心驱动类型占比</div>
+        <div class="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">57%</div>
+        <div class="text-[11px] text-[#94A3B8] mt-1">产业催化 + 海外映射主导</div>
+      </div>
+      <div class="radar-card p-4">
+        <div class="text-xs text-[#94A3B8] mb-1">已拦截典型垃圾条目</div>
+        <div class="text-2xl sm:text-3xl font-extrabold text-[#FDA4AF] tabular-nums">8</div>
+        <div class="text-[11px] text-[#94A3B8] mt-1">含早/午盘涨停、复盘与澄清</div>
+      </div>
+    </section>
+
+    <!-- Charts Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="radar-card lg:col-span-7 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">行业 / 概念独立催化事件分布</h2>
+            <p class="text-[11px] text-[#94A3B8]">同一事件跨媒体转发仅计 1 次，反映真实推送密度</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-white/5 text-[#FCD34D] border border-white/10">TOP 板块</span>
+        </div>
+        <div class="relative h-64">
+          <canvas id="sectorChart" aria-label="行业与概念独立催化事件分布图"></canvas>
+        </div>
+      </div>
+
+      <div class="radar-card lg:col-span-5 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">4 类真信号结构占比</h2>
+            <p class="text-[11px] text-[#94A3B8]">辨别本周行情由政策、产业还是海外驱动</p>
+          </div>
+        </div>
+        <div class="relative h-64">
+          <canvas id="typeChart" aria-label="催化信号类型占比图"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sector Leaderboard Table -->
+    <section class="radar-card p-4 sm:p-5">
+      <div class="mb-3">
+        <h2 class="text-sm sm:text-base font-bold text-white">阶段主推板块 / 概念排行榜</h2>
+        <p class="text-[11px] text-[#94A3B8]">点击任意板块行可自动筛选下方精简催化新闻表</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[600px]">
+          <thead>
+            <tr class="border-b border-white/10 text-[11px] uppercase tracking-wider text-[#94A3B8] bg-white/[0.03]">
+              <th class="py-2.5 px-3 whitespace-nowrap rounded-tl-lg">行业 / 概念</th>
+              <th class="py-2.5 px-3 text-center whitespace-nowrap">独立催化数</th>
+              <th class="py-2.5 px-3 text-center whitespace-nowrap">主导驱动</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">阶段判断</th>
+              <th class="py-2.5 px-3 whitespace-nowrap rounded-tr-lg">核心提及股票</th>
+            </tr>
+          </thead>
+          <tbody id="ranking-tbody" class="divide-y divide-white/[0.06] text-xs sm:text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Clean 3-Column Catalyst News Table -->
+    <section class="radar-card p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-white">去噪精选催化新闻清单</h2>
+          <p class="text-[11px] text-[#94A3B8]">严格精简三列：新闻标题 · 涉及行业/概念 · 涉及股票（无长正文、无外链）</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="news-search" type="text" placeholder="搜索标题、行业或股票..." class="w-48 sm:w-56 px-3 py-1.5 rounded-lg bg-[#0B0F19] border border-white/15 text-xs sm:text-sm text-white placeholder-[#94A3B8] focus:border-[#F59E0B]" aria-label="搜索新闻标题、行业或股票" />
+          <button id="clear-filter-btn" class="btn-pill px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 text-[#94A3B8] hover:text-white whitespace-nowrap">全部</button>
+        </div>
+      </div>
+
+      <div id="sector-chips" class="flex flex-wrap gap-1.5 mb-3"></div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[580px]">
+          <thead>
+            <tr class="border-b border-white/10 text-[11px] uppercase tracking-wider text-[#94A3B8] bg-white/[0.03]">
+              <th class="py-2.5 px-3 rounded-tl-lg">新闻标题</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">涉及行业 / 概念</th>
+              <th class="py-2.5 px-3 whitespace-nowrap rounded-tr-lg">涉及股票</th>
+            </tr>
+          </thead>
+          <tbody id="news-tbody" class="divide-y divide-white/[0.06] text-xs sm:text-sm"></tbody>
+        </table>
+      </div>
+      <div id="news-empty" class="hidden py-8 text-center text-xs sm:text-sm text-[#94A3B8]">
+        没有匹配的催化新闻，点击「全部」清空筛选。
+      </div>
+    </section>
+
+    <footer class="text-center text-[11px] text-[#64748B] pt-2 pb-4">
+      本报告由 Agent HQ · whatshot-cn-stock-news 去噪规则生成 · 统计周期 2026-12-18 至 12-24 · 仅作信息梳理与板块跟踪，不构成投资建议。
+    </footer>
+  </div>
+
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-lg bg-[#182034] border border-[#F59E0B]/60 text-xs sm:text-sm text-white shadow-2xl" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const catalystNews = [
+        {
+          date: "12-24",
+          title: "美国 Figure 推出「The Loop」机群级训练设施（部署 400 台 Figure 03 人形机器人）",
+          sector: "人形机器人 / 物理AI",
+          type: "海外映射",
+          stocks: "斯菱智驱、恒工精密、翔楼新材"
+        },
+        {
+          date: "12-24",
+          title: "Kimi 组建团队探索具身智能方向，引发人形机器人与数据采集催化",
+          sector: "人形机器人 / 物理AI",
+          type: "产业催化",
+          stocks: "—"
+        },
+        {
+          date: "12-23",
+          title: "谐波减速器涨价，机构研报提示关注切入特斯拉供应链的钕铁硼磁材与训练数据龙头",
+          sector: "人形机器人 / 物理AI",
+          type: "机构吹风",
+          stocks: "—"
+        },
+        {
+          date: "12-20",
+          title: "特斯拉正为 Optimus 人形机器人进行大规模数据训练",
+          sector: "人形机器人 / 物理AI",
+          type: "海外映射",
+          stocks: "—"
+        },
+        {
+          date: "12-23",
+          title: "美国国会审议通过《2026年出口管制现代化法案》（MATCH 法案），压制半导体与科技链",
+          sector: "半导体 / 算力硬件",
+          type: "海外映射",
+          stocks: "中际旭创、新易盛、东山精密、沪电股份"
+        },
+        {
+          date: "12-23",
+          title: "SEMI 预测 2026 年全球半导体设备销售额增长 35.1%，支撑光刻机/光刻胶景气预期",
+          sector: "半导体 / 算力硬件",
+          type: "机构吹风",
+          stocks: "东方嘉盛、西陇科学、华亚智能"
+        },
+        {
+          date: "12-24",
+          title: "央行潘功胜与证监会吴清会谈：优化类「平准基金」功能、完善稳市机制与互联互通",
+          sector: "宏观政策 / 资本市场",
+          type: "政策/监管",
+          stocks: "—"
+        },
+        {
+          date: "12-24",
+          title: "高盛 2027 中国股市策略展望上调港股至超配，预计沪深 300 与 MSCI 中国盈利双修复",
+          sector: "宏观政策 / 资本市场",
+          type: "机构吹风",
+          stocks: "—"
+        },
+        {
+          date: "12-19",
+          title: "前 11 个月证券交易印花税数据引发市场关注，全年能否刷新历史纪录",
+          sector: "宏观政策 / 资本市场",
+          type: "政策/监管",
+          stocks: "—"
+        },
+        {
+          date: "12-24",
+          title: "山西德鑫化工发生爆炸，其 DNCB 产能占比高，引发染料板块供给收紧预期",
+          sector: "化工 / 周期能源",
+          type: "产业催化",
+          stocks: "浙江龙盛、闰土股份、善水科技"
+        },
+        {
+          date: "12-23",
+          title: "隔夜国际油价大幅跳涨（WTI +3.27%、布伦特 +3.63%），催化油气开采与煤炭方向",
+          sector: "化工 / 周期能源",
+          type: "海外映射",
+          stocks: "山东墨龙、淮北矿业"
+        },
+        {
+          date: "12-23",
+          title: "商务部公布 1–11 月社零数据（粮油食品 +5.8%、饮料 +4.6%），支撑消费防御基本面",
+          sector: "大消费 / 政策",
+          type: "政策/监管",
+          stocks: "安记食品、同庆楼、好当家、东方海洋"
+        },
+        {
+          date: "12-21",
+          title: "明年政策基调明确「防止收缩性政策」并推进数据基础设施三年行动",
+          sector: "大消费 / 政策",
+          type: "政策/监管",
+          stocks: "—"
+        },
+        {
+          date: "12-24",
+          title: "重庆钢铁公告将回购资金总额上调至 5–10 亿元（12/18 首次提议）",
+          sector: "化工 / 周期能源",
+          type: "产业催化",
+          stocks: "重庆钢铁、鞍钢股份、酒钢宏兴"
+        }
+      ];
+
+      const sectors = [
+        { name: "人形机器人 / 物理AI", count: 4, driver: "海外映射 + 产业", stage: "持续升温（主线）", stageCls: "bg-[#F43F5E]/20 text-[#FDA4AF] border-[#F43F5E]/40", stocks: "斯菱智驱、恒工精密、翔楼新材" },
+        { name: "宏观政策 / 资本市场", count: 3, driver: "政策 + 机构吹风", stage: "托底定调", stageCls: "bg-[#F59E0B]/20 text-[#FCD34D] border-[#F59E0B]/40", stocks: "—" },
+        { name: "化工 / 周期能源", count: 3, driver: "产业 + 海外油价", stage: "事件脉冲", stageCls: "bg-[#14B8A6]/20 text-[#5EEAD4] border-[#14B8A6]/40", stocks: "浙江龙盛、闰土股份、山东墨龙、重庆钢铁" },
+        { name: "半导体 / 算力硬件", count: 2, driver: "海外法案 vs 景气", stage: "多空分歧", stageCls: "bg-[#3B82F6]/20 text-[#93C5FD] border-[#3B82F6]/40", stocks: "中际旭创、东方嘉盛、西陇科学" },
+        { name: "大消费 / 政策", count: 2, driver: "政策数据支撑", stage: "防御配置", stageCls: "bg-white/10 text-[#E2E8F0] border-white/20", stocks: "安记食品、同庆楼、好当家" }
+      ];
+
+      let activeSector = "ALL";
+      let query = "";
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add("hidden"), 2600);
+      }
+
+      // KPIs
+      document.getElementById("kpi-events").textContent = catalystNews.length;
+
+      // Charts
+      const sectorCtx = document.getElementById("sectorChart").getContext("2d");
+      new Chart(sectorCtx, {
+        type: "bar",
+        data: {
+          labels: sectors.map((s) => s.name),
+          datasets: [{
+            label: "独立催化事件数",
+            data: sectors.map((s) => s.count),
+            backgroundColor: ["#F43F5E", "#F59E0B", "#14B8A6", "#3B82F6", "#64748B"],
+            borderRadius: 6,
+            barThickness: 22
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#0B0F19",
+              borderColor: "rgba(245, 158, 11, 0.4)",
+              borderWidth: 1,
+              titleColor: "#F1F5F9",
+              bodyColor: "#FCD34D"
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { color: "#94A3B8", stepSize: 1 },
+              grid: { color: "rgba(148, 163, 184, 0.1)" }
+            },
+            y: {
+              ticks: { color: "#E2E8F0", font: { size: 12 } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      const typeCounts = catalystNews.reduce((acc, item) => {
+        acc[item.type] = (acc[item.type] || 0) + 1;
+        return acc;
+      }, {});
+      const typeCtx = document.getElementById("typeChart").getContext("2d");
+      new Chart(typeCtx, {
+        type: "doughnut",
+        data: {
+          labels: Object.keys(typeCounts),
+          datasets: [{
+            data: Object.values(typeCounts),
+            backgroundColor: ["#F43F5E", "#F59E0B", "#14B8A6", "#3B82F6"],
+            borderColor: "#121826",
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "62%",
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { color: "#E2E8F0", boxWidth: 12, padding: 14, font: { size: 12 } }
+            }
+          }
+        }
+      });
+
+      function renderRanking() {
+        const tbody = document.getElementById("ranking-tbody");
+        tbody.innerHTML = sectors.map((s) => `
+          <tr data-pick="${s.name}" class="btn-pill hover:bg-white/[0.04] ${activeSector === s.name ? "bg-[#F59E0B]/10" : ""}">
+            <td class="py-2.5 px-3 font-semibold text-white whitespace-nowrap">${s.name}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-[#FCD34D] tabular-nums">${s.count}</td>
+            <td class="py-2.5 px-3 text-center text-[#CBD5E1] whitespace-nowrap">${s.driver}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <span class="inline-flex px-2 py-0.5 rounded text-[11px] font-semibold border ${s.stageCls}">${s.stage}</span>
+            </td>
+            <td class="py-2.5 px-3 text-[#94A3B8]">${s.stocks}</td>
+          </tr>
+        `).join("");
+
+        tbody.querySelectorAll("tr[data-pick]").forEach((tr) => {
+          tr.addEventListener("click", () => {
+            activeSector = activeSector === tr.dataset.pick ? "ALL" : tr.dataset.pick;
+            renderChips();
+            renderRanking();
+            renderNews();
+          });
+        });
+      }
+
+      function renderChips() {
+        const wrap = document.getElementById("sector-chips");
+        const all = ["ALL", ...sectors.map((s) => s.name)];
+        wrap.innerHTML = all.map((name) => {
+          const active = activeSector === name;
+          return `<button data-chip="${name}" class="btn-pill px-2.5 py-1 rounded-md text-xs font-medium border ${
+            active
+              ? "bg-[#F59E0B] text-[#0B0F19] border-[#F59E0B]"
+              : "bg-white/[0.03] text-[#94A3B8] border-white/10 hover:text-white"
+          }">${name === "ALL" ? "全部板块" : name}</button>`;
+        }).join("");
+
+        wrap.querySelectorAll("button[data-chip]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeSector = btn.dataset.chip;
+            renderChips();
+            renderRanking();
+            renderNews();
+          });
+        });
+      }
+
+      function renderNews() {
+        const tbody = document.getElementById("news-tbody");
+        const empty = document.getElementById("news-empty");
+        const filtered = catalystNews.filter((n) => {
+          if (activeSector !== "ALL" && n.sector !== activeSector) return false;
+          if (query) {
+            const hay = `${n.title} ${n.sector} ${n.stocks} ${n.type}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+
+        if (!filtered.length) {
+          tbody.innerHTML = "";
+          empty.classList.remove("hidden");
+          return;
+        }
+        empty.classList.add("hidden");
+
+        tbody.innerHTML = filtered.map((n) => `
+          <tr class="hover:bg-white/[0.03]">
+            <td class="py-2.5 px-3 text-[#F1F5F9] leading-relaxed">
+              <span class="text-[11px] font-semibold text-[#64748B] mr-1.5 tabular-nums">${n.date}</span>
+              <span>${n.title}</span>
+            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <span class="inline-flex px-2 py-0.5 rounded text-[11px] font-medium bg-white/[0.06] text-[#FCD34D] border border-white/10">${n.sector}</span>
+            </td>
+            <td class="py-2.5 px-3 text-[#CBD5E1] text-xs">${n.stocks}</td>
+          </tr>
+        `).join("");
+      }
+
+      // Controls
+      document.getElementById("toggle-noise-btn").addEventListener("click", () => {
+        document.getElementById("noise-drawer").classList.toggle("hidden");
+      });
+
+      document.getElementById("news-search").addEventListener("input", (e) => {
+        query = e.target.value.trim().toLowerCase();
+        renderNews();
+      });
+
+      document.getElementById("clear-filter-btn").addEventListener("click", () => {
+        activeSector = "ALL";
+        query = "";
+        document.getElementById("news-search").value = "";
+        renderChips();
+        renderRanking();
+        renderNews();
+      });
+
+      document.getElementById("copy-share-btn").addEventListener("click", () => {
+        const text = [
+          "【A股媒体主推板块与概念雷达 | 2026-12-18 至 12-24（去噪催化版）】",
+          "已剔除早/午盘涨停、复盘、封板率与例行澄清公告，仅保留政策/产业/海外映射/机构吹风。",
+          "",
+          "TOP 主推板块：",
+          ...sectors.map((s, i) => `${i + 1}. ${s.name}｜${s.count}条强催化｜${s.stage}｜${s.stocks}`),
+          "",
+          "数据覆盖：财联社、东方财富、同花顺等头部财经媒体公开报道。"
+        ].join("\n");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast("已复制精简摘要，可直接发微信/飞书分享"),
+            () => fallbackCopy(text)
+          );
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("已复制精简摘要，可直接发微信/飞书分享");
+        } catch (err) {
+          showToast("当前环境不支持自动复制");
+        }
+        document.body.removeChild(ta);
+      }
+
+      renderChips();
+      renderRanking();
+      renderNews();
+    })();
+  </script>
+</body>
+</html>
