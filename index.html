@@ -170,7 +170,7 @@
               </svg>
               媒体主推雷达
             </span>
-            <span class="font-mono-num text-[11px] px-1.5 py-0.5 rounded bg-white/10 text-[#CBD5E1]">14</span>
+            <span id="side-radar-badge" class="font-mono-num text-[11px] px-1.5 py-0.5 rounded bg-white/10 text-[#CBD5E1]">14</span>
           </button>
         </nav>
 
@@ -192,7 +192,7 @@
             </div>
             <div class="flex items-center justify-between">
               <span class="text-[#94A3B8]">新闻去噪周期</span>
-              <span class="font-mono-num text-[#CBD5E1]">12-18 → 12-24</span>
+              <span id="side-news-range" class="font-mono-num text-[#CBD5E1]">12-18 → 12-24</span>
             </div>
           </div>
 
@@ -449,17 +449,17 @@
             </div>
             <div class="kpi-card p-4">
               <div class="text-xs text-[#94A3B8]">本周主推 TOP 1</div>
-              <div class="text-lg sm:text-xl font-bold text-[#FCD34D] leading-snug mt-1">人形机器人 / 物理 AI</div>
-              <div class="text-[11px] text-[#94A3B8] mt-1">4 条独立强催化</div>
+              <div id="kpi-top-sector" class="text-lg sm:text-xl font-bold text-[#FCD34D] leading-snug mt-1">人形机器人 / 物理 AI</div>
+              <div id="kpi-top-sector-sub" class="text-[11px] text-[#94A3B8] mt-1">4 条独立强催化</div>
             </div>
             <div class="kpi-card p-4">
               <div class="text-xs text-[#94A3B8]">核心驱动类型占比</div>
-              <div class="font-mono-num text-3xl font-bold text-[#F8FAFC] mt-1">57%</div>
+              <div id="kpi-driver-pct" class="font-mono-num text-3xl font-bold text-[#F8FAFC] mt-1">57%</div>
               <div class="text-[11px] text-[#94A3B8] mt-1">产业催化 + 海外映射</div>
             </div>
             <div class="kpi-card p-4">
               <div class="text-xs text-[#94A3B8]">已拦截典型噪音</div>
-              <div class="font-mono-num text-3xl font-bold text-[#FDA4AF] mt-1">8</div>
+              <div id="kpi-noise-count" class="font-mono-num text-3xl font-bold text-[#FDA4AF] mt-1">8</div>
               <div class="text-[11px] text-[#94A3B8] mt-1">早/午盘涨停与澄清</div>
             </div>
           </section>
@@ -588,7 +588,7 @@
           if (thetaChart) thetaChart.resize();
         } else {
           pageTitle.textContent = "A 股媒体主推板块与概念雷达";
-          pageSubtitle.textContent = "统计周期：2026-12-18 至 12-24 · 已剔除早/午盘涨停、复盘与例行澄清公告";
+          pageSubtitle.textContent = `统计周期：${radarMeta.range} · 已剔除早/午盘涨停、复盘与例行澄清公告`;
           if (!radarChartsReady) {
             initRadarCharts();
             radarChartsReady = true;
@@ -896,9 +896,31 @@
         { name: "大消费 / 政策", count: 2, driver: "政策数据支撑", stage: "防御配置", stageCls: "bg-white/10 text-[#CBD5E1] border-white/20", stocks: "安记食品、同庆楼、好当家" }
       ];
 
+      const radarMeta = { range: "2026-12-18 至 12-24", shortRange: "12-18 → 12-24", noiseFiltered: 8 };
       let activeSector = "ALL";
       let query = "";
-      document.getElementById("kpi-events").textContent = catalystNews.length;
+
+      function syncRadarUI() {
+        const sideBadge = document.getElementById("side-radar-badge");
+        if (sideBadge) sideBadge.textContent = String(catalystNews.length);
+        const sideRange = document.getElementById("side-news-range");
+        if (sideRange) sideRange.textContent = radarMeta.shortRange;
+        const kpiEvents = document.getElementById("kpi-events");
+        if (kpiEvents) kpiEvents.textContent = String(catalystNews.length);
+        const topSec = sectors[0];
+        if (topSec) {
+          const kTop = document.getElementById("kpi-top-sector");
+          const kTopSub = document.getElementById("kpi-top-sector-sub");
+          if (kTop) kTop.textContent = topSec.name;
+          if (kTopSub) kTopSub.textContent = `${topSec.count} 条独立强催化`;
+        }
+        const coreCount = catalystNews.filter((n) => n.type === "产业催化" || n.type === "海外映射").length;
+        const kPct = document.getElementById("kpi-driver-pct");
+        if (kPct && catalystNews.length) kPct.textContent = `${Math.round((coreCount / catalystNews.length) * 100)}%`;
+        const kNoise = document.getElementById("kpi-noise-count");
+        if (kNoise) kNoise.textContent = String(radarMeta.noiseFiltered);
+      }
+      syncRadarUI();
 
       function initRadarCharts() {
         const sectorCtx = document.getElementById("sectorChart").getContext("2d");

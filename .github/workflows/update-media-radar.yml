@@ -1,0 +1,47 @@
+name: Update Media Push Radar
+
+on:
+  schedule:
+    # 周一至周五 北京时间 09:30 (UTC 01:30) 与 18:00 (UTC 10:00) 各跑一次
+    - cron: "30 1 * * 1-5"
+    - cron: "0 10 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install AKShare
+        run: |
+          python -m pip install --upgrade pip
+          pip install "akshare==1.18.88"
+
+      - name: Run Media Radar updater
+        run: |
+          python update_media_radar.py --update-html
+
+      - name: Commit and push if updated
+        run: |
+          if git diff --quiet index.html; then
+            echo "index.html 无新闻变化，跳过提交。"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "chore: auto update media push radar"
+          git pull --rebase origin main
+          git push
