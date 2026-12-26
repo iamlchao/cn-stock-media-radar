@@ -1,0 +1,80 @@
+name: Sync A-Share Radar (Both Tabs)
+
+on:
+  schedule:
+    # 周一至周五 北京时间 09:00 / 18:30 / 21:30 统一同步两个 Tab，保证同一时间线快照
+    - cron: "0 1 * * 1-5"
+    - cron: "30 10 * * 1-5"
+    - cron: "30 13 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "龙队穿透率起始日期 (YYYY-MM-DD 或 auto)"
+        required: false
+        default: "auto"
+
+permissions:
+  contents: write
+
+jobs:
+  sync-all:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install AKShare
+        run: |
+          python -m pip install --upgrade pip
+          pip install "akshare==1.18.88"
+
+      - name: Sync Longdui penetration rate
+        run: |
+          START="${{ github.event.inputs.start_date || 'auto' }}"
+          python update_longdui.py --start "$START" --update-html
+
+      - name: Sync Media Push Radar
+        run: |
+          python update_media_radar.py --update-html
+
+      - name: Stamp unified sync timestamp
+        run: |
+          python - << 'EOF'
+          import re
+          from datetime import datetime, timedelta, timezone
+
+          ts = datetime.now(timezone(timedelta(hours=8))).strftime("%m-%d %H:%M")
+          path = "index.html"
+          with open(path, "r", encoding="utf-8") as f:
+              text = f.read()
+          new_text, n = re.subn(
+              r'(<span id="side-sync-time"[^>]*>)(.*?)(</span>)',
+              rf'\g<1>{ts} CST\g<3>',
+              text,
+          )
+          if n:
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write(new_text)
+              print(f"已写入统一同步时间：{ts} CST")
+          EOF
+
+      - name: Commit and push if updated
+        run: |
+          if git diff --quiet index.html; then
+            echo "index.html 无变化，跳过提交。"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          SYNC_TS=$(TZ=Asia/Shanghai date +"%Y-%m-%d %H:%M")
+          git add index.html
+          git commit -m "chore: sync radar & longdui (${SYNC_TS} CST)"
+          git pull --rebase origin main
+          git push

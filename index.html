@@ -194,6 +194,10 @@
               <span class="text-[#94A3B8]">新闻去噪周期</span>
               <span id="side-news-range" class="font-mono-num text-[#CBD5E1]">12-18 → 12-24</span>
             </div>
+            <div class="flex items-center justify-between pt-1 border-t border-[#263148]/50">
+              <span class="text-[#94A3B8]">最近同步时间</span>
+              <span id="side-sync-time" class="font-mono-num text-[#4ADE80]">待首次同步</span>
+            </div>
           </div>
 
           <div class="pt-3 border-t border-[#263148]/70 space-y-1.5 text-[11px] text-[#64748B]">
@@ -872,178 +876,31 @@
 
       // ===== TAB 2 DATA: MEDIA PUSH RADAR =====
       const catalystNews = [
-        {
-                "date": "26-12",
-                "title": "财联社12月26日电，证监会官网公布关于赛特威尔电子股份有限公司首次公开发行股票并上市辅导备案报告，辅导相关信息显示广发证券担任辅导机构，辅导协…",
-                "sector": "宏观政策 / 资本市场",
-                "type": "政策/监管",
-                "stocks": "—"
-        },
-        {
-                "date": "26-12",
-                "title": "为超低轨领域研究提供参考 136个关键科技问题清单发布",
-                "sector": "军工 / 商业航天",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "26-12",
-                "title": "4连板广东鸿图：未取得机器人零部件相关业务量产订单及收入",
-                "sector": "人形机器人 / 物理AI",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "26-12",
-                "title": "全球每两副AI眼镜有一副产自东莞",
-                "sector": "AI应用 / 软件传媒",
-                "type": "海外映射",
-                "stocks": "—"
-        },
-        {
-                "date": "26-12",
-                "title": "存储芯片“小巨人”驰拓科技获超10亿C轮融资 中国移动链长基金、中国船舶集团投了",
-                "sector": "半导体 / 算力硬件",
-                "type": "产业催化",
-                "stocks": "中国船舶"
-        },
-        {
-                "date": "26-12",
-                "title": "DeepSeek Search API现已支持图片搜索，计费标准与文本搜索一致",
-                "sector": "AI应用 / 软件传媒",
-                "type": "政策/监管",
-                "stocks": "—"
-        },
-        {
-                "date": "26-12",
-                "title": "河北邯郸拟投资近1.5亿元建设具身智能数据训练基地",
-                "sector": "人形机器人 / 物理AI",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "26-12",
-                "title": "印尼将引进俄方专家技术支持浮动核电站建设",
-                "sector": "新能源 / 锂电储能",
-                "type": "政策/监管",
-                "stocks": "—"
-        },
-        {
-                "date": "26-12",
-                "title": "优邦科技：公司及子公司主营业务暂不涉及光刻胶相关产品",
-                "sector": "半导体 / 算力硬件",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "26-12",
-                "title": "4连板广东鸿图：机器人零部件领域相关业务尚处市场拓展阶段",
-                "sector": "人形机器人 / 物理AI",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "26-12",
-                "title": "沐曦股份孙国梁：国产算力已跨过“可用”关口 2027年半导体供应链将“非常紧张”",
-                "sector": "半导体 / 算力硬件",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "26-12",
-                "title": "小摩：AI算力订单格局分化 算力供应链走向多元竞争",
-                "sector": "半导体 / 算力硬件",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "26-12",
-                "title": "3天2板东方嘉盛：不销售光刻机及零部件 不涉及光刻机及零部件的研发、生产、制造",
-                "sector": "半导体 / 算力硬件",
-                "type": "产业催化",
-                "stocks": "东方嘉盛"
-        },
-        {
-                "date": "26-12",
-                "title": "商务部新闻发言人就美拟签署《2026年出口管制现代化法案》答记者问",
-                "sector": "半导体 / 算力硬件",
-                "type": "海外映射",
-                "stocks": "—"
-        },
-        {
-                "date": "26-12",
-                "title": "江波龙：端侧AI存储产品已与众多主芯片厂商完成适配",
-                "sector": "半导体 / 算力硬件",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "26-12",
-                "title": "广东铜现货升水突破4000元",
-                "sector": "化工 / 周期能源",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "26-12",
-                "title": "证监会就资本市场改革发展稳定相关工作与央行、国资委、金融监管总局等交流",
-                "sector": "宏观政策 / 资本市场",
-                "type": "政策/监管",
-                "stocks": "—"
-        },
-        {
-                "date": "26-12",
-                "title": "行云科技：签订3.13亿元算力服务合同",
-                "sector": "半导体 / 算力硬件",
-                "type": "产业催化",
-                "stocks": "—"
-        }
+        { date: "12-24", title: "美国 Figure 推出「The Loop」机群级训练设施（部署 400 台 Figure 03 人形机器人）", sector: "人形机器人 / 物理AI", type: "海外映射", stocks: "斯菱智驱、恒工精密、翔楼新材" },
+        { date: "12-24", title: "Kimi 组建团队探索具身智能方向，引发人形机器人与数据采集催化", sector: "人形机器人 / 物理AI", type: "产业催化", stocks: "—" },
+        { date: "12-23", title: "谐波减速器涨价，机构研报提示关注切入特斯拉供应链的钕铁硼磁材与训练数据龙头", sector: "人形机器人 / 物理AI", type: "机构吹风", stocks: "—" },
+        { date: "12-20", title: "特斯拉正为 Optimus 人形机器人进行大规模数据训练", sector: "人形机器人 / 物理AI", type: "海外映射", stocks: "—" },
+        { date: "12-23", title: "美国国会审议通过《2026年出口管制现代化法案》（MATCH 法案），压制半导体与科技链", sector: "半导体 / 算力硬件", type: "海外映射", stocks: "中际旭创、新易盛、东山精密、沪电股份" },
+        { date: "12-23", title: "SEMI 预测 2026 年全球半导体设备销售额增长 35.1%，支撑光刻机/光刻胶景气预期", sector: "半导体 / 算力硬件", type: "机构吹风", stocks: "东方嘉盛、西陇科学、华亚智能" },
+        { date: "12-24", title: "央行潘功胜与证监会吴清会谈：优化类「平准基金」功能、完善稳市机制与互联互通", sector: "宏观政策 / 资本市场", type: "政策/监管", stocks: "—" },
+        { date: "12-24", title: "高盛 2027 中国股市策略展望上调港股至超配，预计沪深 300 与 MSCI 中国盈利双修复", sector: "宏观政策 / 资本市场", type: "机构吹风", stocks: "—" },
+        { date: "12-19", title: "前 11 个月证券交易印花税数据引发市场关注，全年能否刷新历史纪录", sector: "宏观政策 / 资本市场", type: "政策/监管", stocks: "—" },
+        { date: "12-24", title: "山西德鑫化工发生爆炸，其 DNCB 产能占比高，引发染料板块供给收紧预期", sector: "化工 / 周期能源", type: "产业催化", stocks: "浙江龙盛、闰土股份、善水科技" },
+        { date: "12-23", title: "隔夜国际油价大幅跳涨（WTI +3.27%、布伦特 +3.63%），催化油气开采与煤炭方向", sector: "化工 / 周期能源", type: "海外映射", stocks: "山东墨龙、淮北矿业" },
+        { date: "12-23", title: "商务部公布 1–11 月社零数据（粮油食品 +5.8%、饮料 +4.6%），支撑消费防御基本面", sector: "大消费 / 政策", type: "政策/监管", stocks: "安记食品、同庆楼、好当家、东方海洋" },
+        { date: "12-21", title: "明年政策基调明确「防止收缩性政策」并推进数据基础设施三年行动", sector: "大消费 / 政策", type: "政策/监管", stocks: "—" },
+        { date: "12-24", title: "重庆钢铁公告将回购资金总额上调至 5–10 亿元（12/18 首次提议）", sector: "化工 / 周期能源", type: "产业催化", stocks: "重庆钢铁、鞍钢股份、酒钢宏兴" }
       ];
 
       const sectors = [
-        {
-                "name": "半导体 / 算力硬件",
-                "count": 8,
-                "driver": "产业催化 + 海外映射",
-                "stage": "持续升温",
-                "stageCls": "bg-[#F43F5E]/15 text-[#FDA4AF] border-[#F43F5E]/35",
-                "stocks": "中国船舶、东方嘉盛"
-        },
-        {
-                "name": "人形机器人 / 物理AI",
-                "count": 3,
-                "driver": "产业催化",
-                "stage": "事件脉冲",
-                "stageCls": "bg-[#22C55E]/15 text-[#4ADE80] border-[#22C55E]/35",
-                "stocks": "—"
-        },
-        {
-                "name": "宏观政策 / 资本市场",
-                "count": 2,
-                "driver": "政策/监管",
-                "stage": "托底定调",
-                "stageCls": "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/35",
-                "stocks": "—"
-        },
-        {
-                "name": "AI应用 / 软件传媒",
-                "count": 2,
-                "driver": "海外映射 + 政策/监管",
-                "stage": "托底定调",
-                "stageCls": "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/35",
-                "stocks": "—"
-        },
-        {
-                "name": "军工 / 商业航天",
-                "count": 1,
-                "driver": "产业催化",
-                "stage": "事件脉冲",
-                "stageCls": "bg-[#22C55E]/15 text-[#4ADE80] border-[#22C55E]/35",
-                "stocks": "—"
-        }
+        { name: "人形机器人 / 物理AI", count: 4, driver: "海外映射 + 产业", stage: "持续升温", stageCls: "bg-[#F43F5E]/15 text-[#FDA4AF] border-[#F43F5E]/35", stocks: "斯菱智驱、恒工精密、翔楼新材" },
+        { name: "宏观政策 / 资本市场", count: 3, driver: "政策 + 机构吹风", stage: "托底定调", stageCls: "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/35", stocks: "—" },
+        { name: "化工 / 周期能源", count: 3, driver: "产业 + 海外油价", stage: "事件脉冲", stageCls: "bg-[#22C55E]/15 text-[#4ADE80] border-[#22C55E]/35", stocks: "浙江龙盛、闰土股份、山东墨龙、重庆钢铁" },
+        { name: "半导体 / 算力硬件", count: 2, driver: "海外法案 vs 景气", stage: "多空分歧", stageCls: "bg-[#38BDF8]/15 text-[#7DD3FC] border-[#38BDF8]/35", stocks: "中际旭创、东方嘉盛、西陇科学" },
+        { name: "大消费 / 政策", count: 2, driver: "政策数据支撑", stage: "防御配置", stageCls: "bg-white/10 text-[#CBD5E1] border-white/20", stocks: "安记食品、同庆楼、好当家" }
       ];
 
-      const radarMeta = {"range": "2026-26-12 至 26-12", "shortRange": "26-12", "noiseFiltered": 1};
+      const radarMeta = { range: "2026-12-18 至 12-24", shortRange: "12-18 → 12-24", noiseFiltered: 8 };
       let activeSector = "ALL";
       let query = "";
 

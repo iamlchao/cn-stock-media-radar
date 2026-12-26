@@ -166,7 +166,8 @@ def fetch_source(name: str, fn) -> list:
             if not headline:
                 continue
             dt_str = str(r[date_col]) if date_col else ""
-            m_dt = re.search(r"(\d{2}-\d{2})", dt_str)
+            # 先匹配完整 YYYY-MM-DD，避免把 2026-12-25 误截成 26-12
+            m_dt = re.search(r"\d{4}-(\d{2}-\d{2})", dt_str) or re.search(r"(?<!\d)(\d{2}-\d{2})(?!\d)", dt_str)
             mmdd = m_dt.group(1) if m_dt else now_mmdd
             items.append({"source": name, "date": mmdd, "title": headline, "full": f"{raw_t} {raw_c}"})
         print(f"  [{name}] 抓取 {len(items)} 条快讯")
