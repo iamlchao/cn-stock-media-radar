@@ -219,6 +219,12 @@ def update_html_file(rows: list, html_path: str):
     print(f"已向 {html_path} 追加 {len(new_lines)} 个新交易日！")
 
 
+def _write_status_file(status_path: str, payload: dict):
+    import json
+    with open(status_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+
+
 def main():
     p = argparse.ArgumentParser(description="龙队穿透率 θ(t) 更新脚本（AKShare 交易所直连版）")
     p.add_argument("--start", default="auto", help="起始日期 YYYY-MM-DD（默认 auto 自动取 index.html 最新日期）")
@@ -236,17 +242,21 @@ def main():
         )
         return
 
-    html_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    html_path = os.path.join(base_dir, "index.html")
+    status_path = os.path.join(base_dir, ".longdui_status.json")
+
+    existing_dates = []
+    if os.path.exists(html_path):
+        with open(html_path, "r", encoding="utf-8") as f:
+            m = re.search(r"(const rawHistory = \[)(.*?)(\n      \];)", f.read(), flags=re.S)
+            if m:
+                existing_dates = sorted(re.findall(r'"(\d{4}-\d{2}-\d{2})"', m.group(2)))
+    latest_existing = existing_dates[-1] if existing_dates else ""
+
     start_date = args.start
     if start_date == "auto":
-        start_date = "2026-12-17"
-        if os.path.exists(html_path):
-            with open(html_path, "r", encoding="utf-8") as f:
-                m = re.search(r"(const rawHistory = \[)(.*?)(\n      \];)", f.read(), flags=re.S)
-                if m:
-                    existing = sorted(re.findall(r'"(\d{4}-\d{2}-\d{2})"', m.group(2)))
-                    if existing:
-                        start_date = existing[-1]
+        start_date = latest_existing or "2026-12-17"
         print(f"自动检测起始日期: {start_date}")
 
     import akshare as ak
@@ -257,8 +267,16 @@ def main():
     dates = sorted(csi_map.keys())
     if not dates:
         print(f"    自 {start_date} 起暂无新交易日数据，正常退出。")
+        _write_status_file(status_path, {
+            "ok": True,
+            "latest_date": latest_existing,
+            "new_count": 0,
+            "reason": "无新交易日",
+        })
         return
     print(f"    已获取 {len(dates)} 个交易日: {dates[0]} → {dates[-1]}")
+
+    newer_dates = [d for d in dates if d > latest_existing] if latest_existing else dates
 
     print("2/3 拉取深交所最新份额 + 7 只 ETF 历史净值...")
     sz_latest = fetch_szse_shares_latest(ak)
@@ -271,10 +289,13 @@ def main():
 
     print("3/3 按日拉取上交所份额并汇总计算 θ(t)...")
     rows = []
+    missing_summary = []
     for i, dt in enumerate(dates):
         sh = fetch_sse_shares_for_date(ak, dt, verbose=(i == 0 or i == len(dates) - 1))
         if len(sh) < len(SSE_ETFS):
+            msg = f"{dt} 上交所仅拿到 {len(sh)}/{len(SSE_ETFS)}"
             print(f"  [{dt}] 上交所仅拿到 {len(sh)}/{len(SSE_ETFS)}: {list(sh.keys())}")
+            missing_summary.append(msg)
             continue
         total_b = 0.0
         missing = []
@@ -289,19 +310,49 @@ def main():
             else:
                 missing.append(c)
         if missing:
+            msg = f"{dt} 缺失 {','.join(missing)}"
             print(f"  [{dt}] 缺失净值或深交所份额: {missing}")
+            missing_summary.append(msg)
             continue
 
         rows.append((dt, csi_map[dt], total_b))
         res = calc_theta(csi_map[dt], total_b)
         print(f'  ["{dt}", {res["csi"]:.2f}, {res["basket"]:.2f}], // θ={res["theta"]:.2f}% (较锚点 {res["diff_anchor_pp"]:+.2f}pp)')
 
+    new_rows = [(dt, csi, b) for dt, csi, b in rows if dt > latest_existing] if latest_existing else rows
     if rows and args.update_html:
-        html_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
         update_html_file(rows, html_path)
+
+    final_latest = max([latest_existing] + [dt for dt, _, _ in rows]) if (latest_existing or rows) else ""
 
     print("\n对账基准: 2026-12-17 沪深300=3992.54、7只篮子=8932.18亿 → 应得 θ=2.75%")
     print("提示: 深交所免费接口仅返回最新当日份额，历史日期（如 12-17）若与基准略有差异属正常，最新一日最准。")
+
+    # 防静默失败校验：只要存在比页面更新的交易日却未成功算出任何新数据，就显式报错退出
+    if newer_dates and len(new_rows) == 0:
+        if len(sz_latest) < len(SZSE_ETFS):
+            reason = f"深交所份额抓取失败 ({len(sz_latest)}/{len(SZSE_ETFS)})"
+        elif missing_summary:
+            reason = missing_summary[-1]
+        else:
+            reason = f"新交易日 {newer_dates[-1]} 未生成有效数据"
+        _write_status_file(status_path, {
+            "ok": False,
+            "latest_date": final_latest,
+            "expected_date": newer_dates[-1],
+            "new_count": 0,
+            "reason": reason,
+        })
+        print(f"\nERROR: 检测到新交易日 {newer_dates[-1]}，但龙队数据未更新！原因: {reason}")
+        sys.exit(1)
+
+    _write_status_file(status_path, {
+        "ok": True,
+        "latest_date": final_latest,
+        "expected_date": dates[-1],
+        "new_count": len(new_rows),
+        "reason": "",
+    })
 
 
 if __name__ == "__main__":

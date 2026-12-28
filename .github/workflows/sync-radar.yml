@@ -36,6 +36,8 @@ jobs:
           pip install "akshare==1.18.88"
 
       - name: Sync Longdui penetration rate
+        id: longdui
+        continue-on-error: true
         run: |
           START="${{ github.event.inputs.start_date || 'auto' }}"
           python update_longdui.py --start "$START" --update-html
@@ -44,9 +46,11 @@ jobs:
         run: |
           python update_media_radar.py --update-html
 
-      - name: Stamp unified sync timestamp
+      - name: Stamp sync timestamp and Longdui health status
         run: |
-          python - << 'EOF'
+          python - << 'PYEOF'
+          import json
+          import os
           import re
           from datetime import datetime, timedelta, timezone
 
@@ -54,16 +58,60 @@ jobs:
           path = "index.html"
           with open(path, "r", encoding="utf-8") as f:
               text = f.read()
-          new_text, n = re.subn(
+
+          # 1. 更新统一同步时间
+          text, _ = re.subn(
               r'(<span id="side-sync-time"[^>]*>)(.*?)(</span>)',
               rf'\g<1>{ts} CST\g<3>',
               text,
           )
-          if n:
-              with open(path, "w", encoding="utf-8") as f:
-                  f.write(new_text)
-              print(f"已写入统一同步时间：{ts} CST")
-          EOF
+
+          # 2. 读取龙队状态文件并结合步骤结果更新状态灯 + 顶部告警条
+          status = {"ok": "${{ steps.longdui.outcome }}" != "failure", "latest_date": "", "reason": ""}
+          if os.path.exists(".longdui_status.json"):
+              try:
+                  with open(".longdui_status.json", "r", encoding="utf-8") as sf:
+                      status.update(json.load(sf))
+              except Exception:
+                  pass
+          if "${{ steps.longdui.outcome }}" == "failure":
+              status["ok"] = False
+              if not status.get("reason"):
+                  status["reason"] = "接口调用异常，详见 Actions 日志"
+
+          latest = status.get("latest_date", "")
+          mmdd = latest[5:] if len(latest) >= 10 else latest
+
+          if status.get("ok"):
+              badge_html = f'<span id="side-longdui-status" class="font-mono-num text-[#4ADE80]">正常{(" · " + mmdd) if mmdd else ""}</span>'
+              banner_cls = 'hidden rounded-xl border border-[#F43F5E]/50 bg-[#F43F5E]/10 px-4 py-3 text-xs sm:text-sm text-[#FECDD3]'
+              alert_text = '最近一次自动抓取未成功，当前仍展示旧数据。'
+          else:
+              badge_html = '<span id="side-longdui-status" class="font-mono-num text-[#FDA4AF]">⚠️ 滞后 · 失败</span>'
+              banner_cls = 'rounded-xl border border-[#F43F5E]/50 bg-[#F43F5E]/10 px-4 py-3 text-xs sm:text-sm text-[#FECDD3]'
+              reason = status.get("reason", "抓取失败")
+              alert_text = f'{ts} CST 抓取失败：{reason}，当前仍显示 {latest or "旧"} 数据（已触发 GitHub 告警）。'
+
+          text, _ = re.subn(
+              r'<span id="side-longdui-status"[^>]*>.*?</span>',
+              badge_html,
+              text,
+          )
+          text, _ = re.subn(
+              r'(<div id="longdui-alert-banner" class=")([^"]*)(">)',
+              rf'\g<1>{banner_cls}\g<3>',
+              text,
+          )
+          text, _ = re.subn(
+              r'(<span id="longdui-alert-text"[^>]*>)(.*?)(</span>)',
+              rf'\g<1>{alert_text}\g<3>',
+              text,
+          )
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(text)
+          print(f"已写入同步时间 {ts} CST | 龙队状态 ok={status.get('ok')} | {alert_text}")
+          PYEOF
 
       - name: Commit and push if updated
         run: |
@@ -78,3 +126,9 @@ jobs:
           git commit -m "chore: sync radar & longdui (${SYNC_TS} CST)"
           git pull --rebase origin main
           git push
+
+      - name: Alert on Longdui failure
+        if: steps.longdui.outcome == 'failure'
+        run: |
+          echo "::error::龙队穿透率抓取失败！页面已标红提示并推送，请检查上方 Sync Longdui penetration rate 日志。"
+          exit 1

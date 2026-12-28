@@ -196,7 +196,11 @@
             </div>
             <div class="flex items-center justify-between pt-1 border-t border-[#263148]/50">
               <span class="text-[#94A3B8]">最近同步时间</span>
-              <span id="side-sync-time" class="font-mono-num text-[#4ADE80]">12-28 23:42 CST</span>
+              <span id="side-sync-time" class="font-mono-num text-[#4ADE80]">待首次同步</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-[#94A3B8]">龙队数据状态</span>
+              <span id="side-longdui-status" class="font-mono-num text-[#4ADE80]">正常</span>
             </div>
           </div>
 
@@ -265,6 +269,11 @@
         <!-- PANEL 1: LONGDUI PENETRATION TRACKER                    -->
         <!-- ======================================================= -->
         <main id="panel-longdui" role="tabpanel" aria-labelledby="tab-longdui" class="space-y-5">
+
+          <!-- Longdui Staleness / Failure Banner (toggled by sync-radar.yml) -->
+          <div id="longdui-alert-banner" class="hidden rounded-xl border border-[#F43F5E]/50 bg-[#F43F5E]/10 px-4 py-3 text-xs sm:text-sm text-[#FECDD3]">
+            <span class="font-semibold text-[#FDA4AF]">⚠️ 龙队数据滞后：</span><span id="longdui-alert-text">最近一次自动抓取未成功，当前仍展示旧数据。</span>
+          </div>
 
           <!-- Hero KPI Strip (Dense Dashboard) -->
           <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
@@ -876,178 +885,31 @@
 
       // ===== TAB 2 DATA: MEDIA PUSH RADAR =====
       const catalystNews = [
-        {
-                "date": "12-28",
-                "title": "财联社12月28日电，美国天然气期货日内重挫12.00%，现报2.750美元/百万英热。",
-                "sector": "化工 / 周期能源",
-                "type": "海外映射",
-                "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "财联社12月28日电，因天气预报转向更暖，美国天然气期货日内跌幅扩大至11%。",
-                "sector": "化工 / 周期能源",
-                "type": "海外映射",
-                "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "财联社12月28日电，美股稀土板块走高，其中USA Rare Earth上涨6.8%，NioCorp上涨2.5%，Critical Metals…",
-                "sector": "化工 / 周期能源",
-                "type": "海外映射",
-                "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "台积电正构建CoPoS供应链，与多家供应商开展工艺测试，机构称CoPoS有望成为大芯片封装的关键技术平台，玻璃基板及相关设备是其主要增量，这家公司在配合头部玻璃基板客户测试",
-                "sector": "半导体 / 算力硬件",
-                "type": "机构吹风",
-                "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "剂泰科技-P：12月28日斥资952.01万港元回购138.85万股",
-                "sector": "化工 / 周期能源",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "美国天然气期货跌幅扩大至10%",
-                "sector": "化工 / 周期能源",
-                "type": "海外映射",
-                "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "海天味业：2027年将继续稳步执行回购计划",
-                "sector": "化工 / 周期能源",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "美股存储板块短线走低 闪迪跌超6%",
-                "sector": "半导体 / 算力硬件",
-                "type": "海外映射",
-                "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "美国航空取消24个往返古巴航班",
-                "sector": "军工 / 商业航天",
-                "type": "海外映射",
-                "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "SemiAnalysis展望2027年：AI交易或迎通缩冲击 CPU出货增速有望比肩GPU",
-                "sector": "半导体 / 算力硬件",
-                "type": "机构吹风",
-                "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "Strategy上周未买入比特币 回购2.43亿美元STRC优先股",
-                "sector": "化工 / 周期能源",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "光模块涨价了？业内反馈：这种物料一直紧缺",
-                "sector": "半导体 / 算力硬件",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "隆达股份：拟5000万元至1亿元回购股份",
-                "sector": "化工 / 周期能源",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "腾讯云推出「AI免费安全体检」计划",
-                "sector": "AI应用 / 软件传媒",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "3天2板秦川机床：暂未直接生产销售人形机器人关节产品",
-                "sector": "人形机器人 / 物理AI",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "全聚德：拟2200万元-4200万元回购公司股份",
-                "sector": "化工 / 周期能源",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "行云科技：拟2亿元-3亿元回购公司股份",
-                "sector": "化工 / 周期能源",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "南极电商：拟3亿元至5亿元回购股份 用于注销并减少注册资本",
-                "sector": "化工 / 周期能源",
-                "type": "产业催化",
-                "stocks": "—"
-        }
+        { date: "12-24", title: "美国 Figure 推出「The Loop」机群级训练设施（部署 400 台 Figure 03 人形机器人）", sector: "人形机器人 / 物理AI", type: "海外映射", stocks: "斯菱智驱、恒工精密、翔楼新材" },
+        { date: "12-24", title: "Kimi 组建团队探索具身智能方向，引发人形机器人与数据采集催化", sector: "人形机器人 / 物理AI", type: "产业催化", stocks: "—" },
+        { date: "12-23", title: "谐波减速器涨价，机构研报提示关注切入特斯拉供应链的钕铁硼磁材与训练数据龙头", sector: "人形机器人 / 物理AI", type: "机构吹风", stocks: "—" },
+        { date: "12-20", title: "特斯拉正为 Optimus 人形机器人进行大规模数据训练", sector: "人形机器人 / 物理AI", type: "海外映射", stocks: "—" },
+        { date: "12-23", title: "美国国会审议通过《2026年出口管制现代化法案》（MATCH 法案），压制半导体与科技链", sector: "半导体 / 算力硬件", type: "海外映射", stocks: "中际旭创、新易盛、东山精密、沪电股份" },
+        { date: "12-23", title: "SEMI 预测 2026 年全球半导体设备销售额增长 35.1%，支撑光刻机/光刻胶景气预期", sector: "半导体 / 算力硬件", type: "机构吹风", stocks: "东方嘉盛、西陇科学、华亚智能" },
+        { date: "12-24", title: "央行潘功胜与证监会吴清会谈：优化类「平准基金」功能、完善稳市机制与互联互通", sector: "宏观政策 / 资本市场", type: "政策/监管", stocks: "—" },
+        { date: "12-24", title: "高盛 2027 中国股市策略展望上调港股至超配，预计沪深 300 与 MSCI 中国盈利双修复", sector: "宏观政策 / 资本市场", type: "机构吹风", stocks: "—" },
+        { date: "12-19", title: "前 11 个月证券交易印花税数据引发市场关注，全年能否刷新历史纪录", sector: "宏观政策 / 资本市场", type: "政策/监管", stocks: "—" },
+        { date: "12-24", title: "山西德鑫化工发生爆炸，其 DNCB 产能占比高，引发染料板块供给收紧预期", sector: "化工 / 周期能源", type: "产业催化", stocks: "浙江龙盛、闰土股份、善水科技" },
+        { date: "12-23", title: "隔夜国际油价大幅跳涨（WTI +3.27%、布伦特 +3.63%），催化油气开采与煤炭方向", sector: "化工 / 周期能源", type: "海外映射", stocks: "山东墨龙、淮北矿业" },
+        { date: "12-23", title: "商务部公布 1–11 月社零数据（粮油食品 +5.8%、饮料 +4.6%），支撑消费防御基本面", sector: "大消费 / 政策", type: "政策/监管", stocks: "安记食品、同庆楼、好当家、东方海洋" },
+        { date: "12-21", title: "明年政策基调明确「防止收缩性政策」并推进数据基础设施三年行动", sector: "大消费 / 政策", type: "政策/监管", stocks: "—" },
+        { date: "12-24", title: "重庆钢铁公告将回购资金总额上调至 5–10 亿元（12/18 首次提议）", sector: "化工 / 周期能源", type: "产业催化", stocks: "重庆钢铁、鞍钢股份、酒钢宏兴" }
       ];
 
       const sectors = [
-        {
-                "name": "化工 / 周期能源",
-                "count": 11,
-                "driver": "产业催化 + 海外映射",
-                "stage": "持续升温",
-                "stageCls": "bg-[#F43F5E]/15 text-[#FDA4AF] border-[#F43F5E]/35",
-                "stocks": "—"
-        },
-        {
-                "name": "半导体 / 算力硬件",
-                "count": 4,
-                "driver": "机构吹风 + 海外映射",
-                "stage": "持续升温",
-                "stageCls": "bg-[#F43F5E]/15 text-[#FDA4AF] border-[#F43F5E]/35",
-                "stocks": "—"
-        },
-        {
-                "name": "军工 / 商业航天",
-                "count": 1,
-                "driver": "海外映射",
-                "stage": "防御配置",
-                "stageCls": "bg-white/10 text-[#CBD5E1] border-white/20",
-                "stocks": "—"
-        },
-        {
-                "name": "AI应用 / 软件传媒",
-                "count": 1,
-                "driver": "产业催化",
-                "stage": "事件脉冲",
-                "stageCls": "bg-[#22C55E]/15 text-[#4ADE80] border-[#22C55E]/35",
-                "stocks": "—"
-        },
-        {
-                "name": "人形机器人 / 物理AI",
-                "count": 1,
-                "driver": "产业催化",
-                "stage": "事件脉冲",
-                "stageCls": "bg-[#22C55E]/15 text-[#4ADE80] border-[#22C55E]/35",
-                "stocks": "—"
-        }
+        { name: "人形机器人 / 物理AI", count: 4, driver: "海外映射 + 产业", stage: "持续升温", stageCls: "bg-[#F43F5E]/15 text-[#FDA4AF] border-[#F43F5E]/35", stocks: "斯菱智驱、恒工精密、翔楼新材" },
+        { name: "宏观政策 / 资本市场", count: 3, driver: "政策 + 机构吹风", stage: "托底定调", stageCls: "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/35", stocks: "—" },
+        { name: "化工 / 周期能源", count: 3, driver: "产业 + 海外油价", stage: "事件脉冲", stageCls: "bg-[#22C55E]/15 text-[#4ADE80] border-[#22C55E]/35", stocks: "浙江龙盛、闰土股份、山东墨龙、重庆钢铁" },
+        { name: "半导体 / 算力硬件", count: 2, driver: "海外法案 vs 景气", stage: "多空分歧", stageCls: "bg-[#38BDF8]/15 text-[#7DD3FC] border-[#38BDF8]/35", stocks: "中际旭创、东方嘉盛、西陇科学" },
+        { name: "大消费 / 政策", count: 2, driver: "政策数据支撑", stage: "防御配置", stageCls: "bg-white/10 text-[#CBD5E1] border-white/20", stocks: "安记食品、同庆楼、好当家" }
       ];
 
-      const radarMeta = {"range": "2026-12-28 至 12-28", "shortRange": "12-28", "noiseFiltered": 1};
+      const radarMeta = { range: "2026-12-18 至 12-24", shortRange: "12-18 → 12-24", noiseFiltered: 8 };
       let activeSector = "ALL";
       let query = "";
 
