@@ -196,11 +196,11 @@
             </div>
             <div class="flex items-center justify-between pt-1 border-t border-[#263148]/50">
               <span class="text-[#94A3B8]">最近同步时间</span>
-              <span id="side-sync-time" class="font-mono-num text-[#4ADE80]">12-28 23:47 CST</span>
+              <span id="side-sync-time" class="font-mono-num text-[#4ADE80]">12-29 00:38 CST</span>
             </div>
             <div class="flex items-center justify-between">
               <span class="text-[#94A3B8]">龙队数据状态</span>
-              <span id="side-longdui-status" class="font-mono-num text-[#4ADE80]">正常</span>
+              <span id="side-longdui-status" class="font-mono-num text-[#4ADE80]">正常 · 12-28</span>
             </div>
           </div>
 
@@ -888,6 +888,20 @@
       // ===== TAB 2 DATA: MEDIA PUSH RADAR =====
       const catalystNews = [
         {
+                "date": "12-29",
+                "title": "财联社12月29日电，美国财政部拍卖六个月期国债，得标利率4.510%，投标倍数3.02；美国财政部拍卖两年期国债，得标利率4.864%，投标倍…",
+                "sector": "宏观政策 / 资本市场",
+                "type": "政策/监管",
+                "stocks": "—"
+        },
+        {
+                "date": "12-29",
+                "title": "财联社12月29日电，受温暖气候影响，美国天然气价格暴跌15%，创2月以来最大降幅。",
+                "sector": "化工 / 周期能源",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
                 "date": "12-28",
                 "title": "财联社12月28日电，美国天然气期货日内重挫12.00%，现报2.750美元/百万英热。",
                 "sector": "化工 / 周期能源",
@@ -895,24 +909,17 @@
                 "stocks": "—"
         },
         {
-                "date": "12-28",
-                "title": "财联社12月28日电，因天气预报转向更暖，美国天然气期货日内跌幅扩大至11%。",
-                "sector": "化工 / 周期能源",
-                "type": "海外映射",
+                "date": "12-29",
+                "title": "美国财政部两年期国债拍卖后收益率上升，最新报4.86%。",
+                "sector": "宏观政策 / 资本市场",
+                "type": "政策/监管",
                 "stocks": "—"
         },
         {
-                "date": "12-28",
-                "title": "财联社12月28日电，美股稀土板块走高，其中USA Rare Earth上涨6.8%，NioCorp上涨2.5%，Critical Metals…",
+                "date": "12-29",
+                "title": "由于美国国债拍卖结算与假日人员精简的组合限制了可用流动性，从而推高了一般抵押品回购协议的利率，这项与隔夜回购协议挂钩的关键利率基准定盘价升至一年…",
                 "sector": "化工 / 周期能源",
                 "type": "海外映射",
-                "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "台积电正构建CoPoS供应链，与多家供应商开展工艺测试，机构称CoPoS有望成为大芯片封装的关键技术平台，玻璃基板及相关设备是其主要增量，这家公司在配合头部玻璃基板客户测试",
-                "sector": "半导体 / 算力硬件",
-                "type": "机构吹风",
                 "stocks": "—"
         },
         {
@@ -924,7 +931,14 @@
         },
         {
                 "date": "12-28",
-                "title": "美国天然气期货跌幅扩大至10%",
+                "title": "美股稀土板块走高，其中USA Rare Earth上涨6.8%，NioCorp上涨2.5%，Critical Metals上涨9.6%。",
+                "sector": "化工 / 周期能源",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
+                "date": "12-28",
+                "title": "因天气预报转向更暖 美国天然气期货日内跌幅扩大至11%",
                 "sector": "化工 / 周期能源",
                 "type": "海外映射",
                 "stocks": "—"
@@ -998,38 +1012,32 @@
                 "sector": "化工 / 周期能源",
                 "type": "产业催化",
                 "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "行云科技：拟2亿元-3亿元回购公司股份",
-                "sector": "化工 / 周期能源",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-28",
-                "title": "南极电商：拟3亿元至5亿元回购股份 用于注销并减少注册资本",
-                "sector": "化工 / 周期能源",
-                "type": "产业催化",
-                "stocks": "—"
         }
       ];
 
       const sectors = [
         {
                 "name": "化工 / 周期能源",
-                "count": 11,
-                "driver": "产业催化 + 海外映射",
+                "count": 10,
+                "driver": "海外映射 + 产业催化",
                 "stage": "持续升温",
                 "stageCls": "bg-[#F43F5E]/15 text-[#FDA4AF] border-[#F43F5E]/35",
                 "stocks": "—"
         },
         {
                 "name": "半导体 / 算力硬件",
-                "count": 4,
-                "driver": "机构吹风 + 海外映射",
-                "stage": "持续升温",
-                "stageCls": "bg-[#F43F5E]/15 text-[#FDA4AF] border-[#F43F5E]/35",
+                "count": 3,
+                "driver": "海外映射 + 机构吹风",
+                "stage": "多空分歧",
+                "stageCls": "bg-[#38BDF8]/15 text-[#7DD3FC] border-[#38BDF8]/35",
+                "stocks": "—"
+        },
+        {
+                "name": "宏观政策 / 资本市场",
+                "count": 2,
+                "driver": "政策/监管",
+                "stage": "托底定调",
+                "stageCls": "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/35",
                 "stocks": "—"
         },
         {
@@ -1047,18 +1055,10 @@
                 "stage": "事件脉冲",
                 "stageCls": "bg-[#22C55E]/15 text-[#4ADE80] border-[#22C55E]/35",
                 "stocks": "—"
-        },
-        {
-                "name": "人形机器人 / 物理AI",
-                "count": 1,
-                "driver": "产业催化",
-                "stage": "事件脉冲",
-                "stageCls": "bg-[#22C55E]/15 text-[#4ADE80] border-[#22C55E]/35",
-                "stocks": "—"
         }
       ];
 
-      const radarMeta = {"range": "2026-12-28 至 12-28", "shortRange": "12-28", "noiseFiltered": 1};
+      const radarMeta = {"range": "2026-12-28 至 12-29", "shortRange": "12-28 → 12-29", "noiseFiltered": 1};
       let activeSector = "ALL";
       let query = "";
 
