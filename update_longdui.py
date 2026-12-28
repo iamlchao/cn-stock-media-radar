@@ -145,30 +145,52 @@ def fetch_sse_shares_for_date(ak, date_str: str, verbose=False) -> dict:
 
 
 def fetch_szse_shares_latest(ak) -> dict:
+    import time
     res = {}
+    # 1) 优先深交所官网接口（带 3 次重试）
+    for attempt in range(1, 4):
+        try:
+            df = ak.fund_etf_scale_szse()
+            if df is not None and not df.empty:
+                code_col = _find_col(df.columns, ["基金代码", "证券代码", "代码"])
+                share_col = _find_col(df.columns, ["当前规模", "基金份额", "总份额", "份额", "规模"])
+                if code_col and share_col:
+                    print(f"  [深交所] 列={list(df.columns)} | 匹配份额列='{share_col}'")
+                    for _, r in df.iterrows():
+                        code = str(r[code_col]).strip().zfill(6)
+                        if code in SZSE_ETFS:
+                            try:
+                                res[code] = _to_yifen(r[share_col], str(share_col))
+                            except Exception as e:
+                                print(f"  [深交所] 解析 {code} 失败: {e} (原值={r[share_col]})")
+                    if len(res) == len(SZSE_ETFS):
+                        return res
+            print(f"  [深交所] 第 {attempt} 次返回为空或不全，重试中...")
+        except Exception as e:
+            print(f"  [深交所] 第 {attempt} 次调用异常: {e}")
+        time.sleep(2 * attempt)
+
+    # 2) 备选兜底：东方财富场内 ETF 实时总市值 / 最新价（或东方财富基金规模 API，防深交所封海外 IP）
     try:
-        df = ak.fund_etf_scale_szse()
+        df_em = ak.fund_etf_spot_em()
+        code_col = _find_col(df_em.columns, ["代码", "基金代码"])
+        mv_col = _find_col(df_em.columns, ["总市值", "流通市值"])
+        price_col = _find_col(df_em.columns, ["最新价", "收盘价"])
+        if code_col and mv_col and price_col:
+            for _, r in df_em.iterrows():
+                code = str(r[code_col]).strip().zfill(6)
+                if code in SZSE_ETFS and code not in res:
+                    mv = float(r[mv_col])
+                    px = float(r[price_col])
+                    if mv > 0 and px > 0:
+                        res[code] = (mv / px) / 1e8
+            if len(res) == len(SZSE_ETFS):
+                print(f"  [深交所-备选东方财富] 成功获取份额(亿份): {res}")
+                return res
     except Exception as e:
-        print(f"  [深交所] 调用异常: {e}")
-        return res
-    if df is None or df.empty:
-        print("  [深交所] 返回为空")
-        return res
+        print(f"  [深交所-备选东方财富] 失败: {e}")
 
-    code_col = _find_col(df.columns, ["基金代码", "证券代码", "代码"])
-    share_col = _find_col(df.columns, ["当前规模", "基金份额", "总份额", "份额", "规模"])
-    if not code_col or not share_col:
-        print(f"  [深交所] 未识别列名: {list(df.columns)}")
-        return res
-
-    print(f"  [深交所] 列={list(df.columns)} | 匹配份额列='{share_col}'")
-    for _, r in df.iterrows():
-        code = str(r[code_col]).strip().zfill(6)
-        if code in SZSE_ETFS:
-            try:
-                res[code] = _to_yifen(r[share_col], str(share_col))
-            except Exception as e:
-                print(f"  [深交所] 解析 {code} 失败: {e} (原值={r[share_col]})")
+    print(f"  [深交所-错误] 官网重试 3 次与东方财富备选接口均失败，已拿到: {res}")
     return res
 
 
