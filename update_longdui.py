@@ -145,11 +145,23 @@ def fetch_sse_shares_for_date(ak, date_str: str, verbose=False) -> dict:
 
 
 def fetch_szse_shares_latest(ak) -> dict:
+    import io
     import time
+    import pandas as pd
+
     res = {}
-    # 1) 优先深交所官网接口（带 3 次重试）
-    for attempt in range(1, 4):
+    # 兼容 AKShare 1.18.88 调用深交所接口时把 bytes 直接传给 pd.read_excel 的已知 Bug
+    _orig_read_excel = pd.read_excel
+
+    def _patched_read_excel(io_obj, *args, **kwargs):
+        if isinstance(io_obj, (bytes, bytearray)):
+            io_obj = io.BytesIO(io_obj)
+        return _orig_read_excel(io_obj, *args, **kwargs)
+
+    # 优先深交所官网接口（带 BytesIO 兼容补丁 + 4 次退避重试）
+    for attempt in range(1, 5):
         try:
+            pd.read_excel = _patched_read_excel
             df = ak.fund_etf_scale_szse()
             if df is not None and not df.empty:
                 code_col = _find_col(df.columns, ["基金代码", "证券代码", "代码"])
@@ -168,31 +180,12 @@ def fetch_szse_shares_latest(ak) -> dict:
             print(f"  [深交所] 第 {attempt} 次返回为空或不全，重试中...")
         except Exception as e:
             print(f"  [深交所] 第 {attempt} 次调用异常: {e}")
+        finally:
+            pd.read_excel = _orig_read_excel
         time.sleep(2 * attempt)
 
-    # 2) 备选兜底：东方财富场内 ETF 实时总市值 / 最新价（或东方财富基金规模 API，防深交所封海外 IP）
-    try:
-        df_em = ak.fund_etf_spot_em()
-        code_col = _find_col(df_em.columns, ["代码", "基金代码"])
-        mv_col = _find_col(df_em.columns, ["总市值", "流通市值"])
-        price_col = _find_col(df_em.columns, ["最新价", "收盘价"])
-        if code_col and mv_col and price_col:
-            for _, r in df_em.iterrows():
-                code = str(r[code_col]).strip().zfill(6)
-                if code in SZSE_ETFS and code not in res:
-                    mv = float(r[mv_col])
-                    px = float(r[price_col])
-                    if mv > 0 and px > 0:
-                        res[code] = (mv / px) / 1e8
-            if len(res) == len(SZSE_ETFS):
-                print(f"  [深交所-备选东方财富] 成功获取份额(亿份): {res}")
-                return res
-    except Exception as e:
-        print(f"  [深交所-备选东方财富] 失败: {e}")
-
-    print(f"  [深交所-错误] 官网重试 3 次与东方财富备选接口均失败，已拿到: {res}")
+    print(f"  [深交所-错误] 深交所官网重试 4 次仍未能凑齐 2 只份额，已拿到: {res}")
     return res
-
 
 def update_html_file(rows: list, html_path: str):
     if not os.path.exists(html_path):
