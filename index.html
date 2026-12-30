@@ -196,11 +196,11 @@
             </div>
             <div class="flex items-center justify-between pt-1 border-t border-[#263148]/50">
               <span class="text-[#94A3B8]">最近同步时间</span>
-              <span id="side-sync-time" class="font-mono-num text-[#4ADE80]">12-30 21:46 CST</span>
+              <span id="side-sync-time" class="font-mono-num text-[#4ADE80]">12-31 01:51 CST</span>
             </div>
             <div class="flex items-center justify-between">
               <span class="text-[#94A3B8]">龙队数据状态</span>
-              <span id="side-longdui-status" class="font-mono-num text-[#FDA4AF]">⚠️ 滞后 · 失败</span>
+              <span id="side-longdui-status" class="font-mono-num text-[#4ADE80]">正常 · 12-30</span>
             </div>
           </div>
 
@@ -271,8 +271,8 @@
         <main id="panel-longdui" role="tabpanel" aria-labelledby="tab-longdui" class="space-y-5">
 
           <!-- Longdui Staleness / Failure Banner (toggled by sync-radar.yml) -->
-          <div id="longdui-alert-banner" class="rounded-xl border border-[#F43F5E]/50 bg-[#F43F5E]/10 px-4 py-3 text-xs sm:text-sm text-[#FECDD3]">
-            <span class="font-semibold text-[#FDA4AF]">⚠️ 龙队数据滞后：</span><span id="longdui-alert-text">12-30 21:46 CST 抓取失败：2026-12-30 上交所仅拿到 0/5，当前仍显示 2026-12-29 数据（已触发 GitHub 告警）。</span>
+          <div id="longdui-alert-banner" class="hidden rounded-xl border border-[#F43F5E]/50 bg-[#F43F5E]/10 px-4 py-3 text-xs sm:text-sm text-[#FECDD3]">
+            <span class="font-semibold text-[#FDA4AF]">⚠️ 龙队数据滞后：</span><span id="longdui-alert-text">最近一次自动抓取未成功，当前仍展示旧数据。</span>
           </div>
 
           <!-- Hero KPI Strip (Dense Dashboard) -->
@@ -692,7 +692,8 @@
         ["2026-12-24", 3929.50, 9338.28],
         ["2026-12-25", 3902.84, 9417.87],
         ["2026-12-28", 3899.96, 9420.26],
-        ["2026-12-29", 3912.01, 9445.03]
+        ["2026-12-29", 3912.01, 9445.03],
+        ["2026-12-30", 3950.52, 9538.25]
       ];
 
       const series = rawHistory.map((row, idx) => {
@@ -889,146 +890,146 @@
       // ===== TAB 2 DATA: MEDIA PUSH RADAR =====
       const catalystNews = [
         {
-                "date": "12-30",
-                "title": "京东外卖：坚决拥护《外卖平台补贴行为规范十条》",
-                "sector": "大消费 / 政策",
+                "date": "12-31",
+                "title": "财联社12月31日电，巴西财政部表示，11月联邦公共债务环比增长1.82%。",
+                "sector": "宏观政策 / 资本市场",
                 "type": "政策/监管",
                 "stocks": "—"
         },
         {
-                "date": "12-30",
-                "title": "欧洲央行管委Kocher称各国削减赤字是平息债市忧虑的关键",
+                "date": "12-31",
+                "title": "财联社12月31日电，美国财政部拍卖四个月期国债，得标利率4.43%。",
                 "sector": "宏观政策 / 资本市场",
                 "type": "政策/监管",
                 "stocks": "—"
         },
         {
                 "date": "12-30",
-                "title": "MiniMax披露内部AI攻防实践 推出网络安全解决方案",
-                "sector": "AI应用 / 软件传媒",
-                "type": "政策/监管",
-                "stocks": "—"
-        },
-        {
-                "date": "12-30",
-                "title": "天津市量子科技产业联盟成立，量子密码服务平台同步发布，机构称AI+量子威胁加速密码迁移，它主要研发后量子安全密码产品和服务",
-                "sector": "AI应用 / 软件传媒",
-                "type": "机构吹风",
-                "stocks": "—"
-        },
-        {
-                "date": "12-30",
-                "title": "玉渊谭天：美国卡住算力 就能锁定AI的胜负吗？",
-                "sector": "半导体 / 算力硬件",
-                "type": "海外映射",
-                "stocks": "—"
-        },
-        {
-                "date": "12-30",
-                "title": "豆包：最新国产算力并未用于Seedance推理，主要用老旧芯片和低端卡",
-                "sector": "半导体 / 算力硬件",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-30",
-                "title": "今夜三大利好来袭！中国诚通、中国国新发声 A股公司密集增持回购",
-                "sector": "宏观政策 / 资本市场",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-30",
-                "title": "华尔街投行Rosenblatt将亚马逊、Xometry、Wayfair、爱彼迎列为2027年首选股",
-                "sector": "AI应用 / 软件传媒",
-                "type": "海外映射",
-                "stocks": "—"
-        },
-        {
-                "date": "12-30",
-                "title": "ST易购：第二次回购股份方案回购金额增至2.5亿元至5亿元",
+                "title": "财联社12月30日电，美国能源信息署（EIA）公布数据显示，截至最新一周，美国原油日产量四周移动平均值升至历史最高水平。",
                 "sector": "化工 / 周期能源",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
+                "date": "12-31",
+                "title": "财联社12月31日电，美国联邦航空管理局（FAA）报告称，由于人员配备不足，旧金山机场出现30至60分钟的航班延误。",
+                "sector": "军工 / 商业航天",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
+                "date": "12-31",
+                "title": "美国联邦航空管理局预计，旧金山机场将因人员配备问题出现延误，将出现30至60分钟的延误。",
+                "sector": "军工 / 商业航天",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
+                "date": "12-31",
+                "title": "调查显示，预计美国能源信息署周四发布的报告将显示，上周美国天然气库存减少920亿立方英尺。",
+                "sector": "化工 / 周期能源",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
+                "date": "12-31",
+                "title": "巴西财政部：11月联邦公共债务总额为9.67万亿雷亚尔。",
+                "sector": "宏观政策 / 资本市场",
                 "type": "政策/监管",
                 "stocks": "—"
         },
         {
+                "date": "12-31",
+                "title": "巴西央行：上周巴西资金净流出总额为21.79亿美元。本月截至12月24日，巴西资金净流出总额为48.14亿美元。",
+                "sector": "宏观政策 / 资本市场",
+                "type": "政策/监管",
+                "stocks": "—"
+        },
+        {
+                "date": "12-31",
+                "title": "随着AI数据中心用电需求激增，美国能源企业正加大天然气发电投资。美国能源巨头NRG Energy当地时间周三宣布，将斥资32亿美元，在得克萨斯州…",
+                "sector": "AI应用 / 软件传媒",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
                 "date": "12-30",
-                "title": "科拓生物：终止与华润江中益生菌新药联合技术开发合作",
+                "title": "合肥高科：拟竞价回购225万股至450万股",
+                "sector": "化工 / 周期能源",
+                "type": "产业催化",
+                "stocks": "—"
+        },
+        {
+                "date": "12-30",
+                "title": "美国EIA原油库存上周增加496万桶",
+                "sector": "化工 / 周期能源",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
+                "date": "12-30",
+                "title": "扎波罗热核电站第30次失去外部电力供应",
+                "sector": "新能源 / 锂电储能",
+                "type": "产业催化",
+                "stocks": "—"
+        },
+        {
+                "date": "12-30",
+                "title": "英伟达股价下跌2% 报137.250美元/股",
+                "sector": "半导体 / 算力硬件",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
+                "date": "12-30",
+                "title": "永泰能源：增加回购股份金额 拟5亿元-10亿元回购股份",
+                "sector": "化工 / 周期能源",
+                "type": "产业催化",
+                "stocks": "—"
+        },
+        {
+                "date": "12-30",
+                "title": "12月30日美股盘初，美股存储板块盘初普涨，美光涨1.00%，闪迪涨2.92%，SK海力士涨1.79%，西部数据涨1.02%，希捷科技涨0.93…",
+                "sector": "半导体 / 算力硬件",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
+                "date": "12-30",
+                "title": "美股生物科技板块盘初普涨 礼来涨0.03%",
                 "sector": "医药 / 创新药",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-30",
-                "title": "外卖补贴“十条”落地！平台不得强制商家骑手承担补贴成本",
-                "sector": "大消费 / 政策",
-                "type": "政策/监管",
-                "stocks": "—"
-        },
-        {
-                "date": "12-30",
-                "title": "特斯拉上海超级工厂年内第100万辆整车下线",
-                "sector": "低空经济 / 智驾",
                 "type": "海外映射",
                 "stocks": "—"
         },
         {
                 "date": "12-30",
-                "title": "布伦特原油期货跌2.54% 失守85美元/桶",
-                "sector": "化工 / 周期能源",
-                "type": "海外映射",
-                "stocks": "—"
-        },
-        {
-                "date": "12-30",
-                "title": "伊媒称本月死于汽车爆炸的伊朗科学家系遭以色列暗杀",
-                "sector": "化工 / 周期能源",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-30",
-                "title": "行云科技战略投资Video Rebirth 双方将在推理算力及模型服务领域合作",
+                "title": "美股纳指高开0.2% 芯片股小幅反弹 网络安全股走强",
                 "sector": "半导体 / 算力硬件",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-30",
-                "title": "新钢股份：拟1亿元-2亿元回购公司股份 回购价不超3.63元/股",
-                "sector": "化工 / 周期能源",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-30",
-                "title": "亚马逊超越Verizon和AT&T登顶美国企业债务榜 AI支出激增推高债务至2719亿美元",
-                "sector": "AI应用 / 软件传媒",
                 "type": "海外映射",
                 "stocks": "—"
         },
         {
                 "date": "12-30",
-                "title": "宇瞳光学：拟3000万元—6000万元回购公司股份",
+                "title": "茅台回应飞天茅台涨价传闻",
                 "sector": "化工 / 周期能源",
                 "type": "产业催化",
-                "stocks": "—"
+                "stocks": "贵州茅台"
         }
       ];
 
       const sectors = [
         {
                 "name": "化工 / 周期能源",
-                "count": 5,
-                "driver": "产业催化 + 政策/监管",
+                "count": 6,
+                "driver": "海外映射 + 产业催化",
                 "stage": "持续升温",
                 "stageCls": "bg-[#F43F5E]/15 text-[#FDA4AF] border-[#F43F5E]/35",
-                "stocks": "—"
+                "stocks": "贵州茅台"
         },
         {
-                "name": "AI应用 / 软件传媒",
+                "name": "宏观政策 / 资本市场",
                 "count": 4,
-                "driver": "海外映射 + 政策/监管",
+                "driver": "政策/监管",
                 "stage": "持续升温",
                 "stageCls": "bg-[#F43F5E]/15 text-[#FDA4AF] border-[#F43F5E]/35",
                 "stocks": "—"
@@ -1036,30 +1037,30 @@
         {
                 "name": "半导体 / 算力硬件",
                 "count": 3,
-                "driver": "产业催化 + 海外映射",
-                "stage": "事件脉冲",
-                "stageCls": "bg-[#22C55E]/15 text-[#4ADE80] border-[#22C55E]/35",
+                "driver": "海外映射",
+                "stage": "防御配置",
+                "stageCls": "bg-white/10 text-[#CBD5E1] border-white/20",
                 "stocks": "—"
         },
         {
-                "name": "大消费 / 政策",
+                "name": "军工 / 商业航天",
                 "count": 2,
-                "driver": "政策/监管",
-                "stage": "托底定调",
-                "stageCls": "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/35",
+                "driver": "海外映射",
+                "stage": "防御配置",
+                "stageCls": "bg-white/10 text-[#CBD5E1] border-white/20",
                 "stocks": "—"
         },
         {
-                "name": "宏观政策 / 资本市场",
-                "count": 2,
-                "driver": "政策/监管 + 产业催化",
-                "stage": "托底定调",
-                "stageCls": "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/35",
+                "name": "AI应用 / 软件传媒",
+                "count": 1,
+                "driver": "海外映射",
+                "stage": "防御配置",
+                "stageCls": "bg-white/10 text-[#CBD5E1] border-white/20",
                 "stocks": "—"
         }
       ];
 
-      const radarMeta = {"range": "2026-12-30 至 12-30", "shortRange": "12-30", "noiseFiltered": 0};
+      const radarMeta = {"range": "2026-12-30 至 12-31", "shortRange": "12-30 → 12-31", "noiseFiltered": 2};
       let activeSector = "ALL";
       let query = "";
 
