@@ -196,11 +196,11 @@
             </div>
             <div class="flex items-center justify-between pt-1 border-t border-[#263148]/50">
               <span class="text-[#94A3B8]">最近同步时间</span>
-              <span id="side-sync-time" class="font-mono-num text-[#4ADE80]">12-30 15:29 CST</span>
+              <span id="side-sync-time" class="font-mono-num text-[#4ADE80]">12-30 21:46 CST</span>
             </div>
             <div class="flex items-center justify-between">
               <span class="text-[#94A3B8]">龙队数据状态</span>
-              <span id="side-longdui-status" class="font-mono-num text-[#4ADE80]">正常 · 12-29</span>
+              <span id="side-longdui-status" class="font-mono-num text-[#FDA4AF]">⚠️ 滞后 · 失败</span>
             </div>
           </div>
 
@@ -271,8 +271,8 @@
         <main id="panel-longdui" role="tabpanel" aria-labelledby="tab-longdui" class="space-y-5">
 
           <!-- Longdui Staleness / Failure Banner (toggled by sync-radar.yml) -->
-          <div id="longdui-alert-banner" class="hidden rounded-xl border border-[#F43F5E]/50 bg-[#F43F5E]/10 px-4 py-3 text-xs sm:text-sm text-[#FECDD3]">
-            <span class="font-semibold text-[#FDA4AF]">⚠️ 龙队数据滞后：</span><span id="longdui-alert-text">最近一次自动抓取未成功，当前仍展示旧数据。</span>
+          <div id="longdui-alert-banner" class="rounded-xl border border-[#F43F5E]/50 bg-[#F43F5E]/10 px-4 py-3 text-xs sm:text-sm text-[#FECDD3]">
+            <span class="font-semibold text-[#FDA4AF]">⚠️ 龙队数据滞后：</span><span id="longdui-alert-text">12-30 21:46 CST 抓取失败：2026-12-30 上交所仅拿到 0/5，当前仍显示 2026-12-29 数据（已触发 GitHub 告警）。</span>
           </div>
 
           <!-- Hero KPI Strip (Dense Dashboard) -->
@@ -890,155 +890,147 @@
       const catalystNews = [
         {
                 "date": "12-30",
-                "title": "2025年7月育儿补贴制度实施以来 各级财政拨付资金超过1900亿元",
+                "title": "京东外卖：坚决拥护《外卖平台补贴行为规范十条》",
+                "sector": "大消费 / 政策",
+                "type": "政策/监管",
+                "stocks": "—"
+        },
+        {
+                "date": "12-30",
+                "title": "欧洲央行管委Kocher称各国削减赤字是平息债市忧虑的关键",
                 "sector": "宏观政策 / 资本市场",
                 "type": "政策/监管",
                 "stocks": "—"
         },
         {
                 "date": "12-30",
-                "title": "财联社12月30日电，匈牙利财政部长卡尔曼称，匈牙利政府计划于2027年与央行共同制定加入欧元区的时间表，还将包括决定匈牙利何时加入欧洲汇率机制…",
-                "sector": "宏观政策 / 资本市场",
+                "title": "MiniMax披露内部AI攻防实践 推出网络安全解决方案",
+                "sector": "AI应用 / 软件传媒",
                 "type": "政策/监管",
                 "stocks": "—"
         },
         {
                 "date": "12-30",
-                "title": "神思电子等成立芯智辰行科技公司 含AI及机器人业务",
-                "sector": "人形机器人 / 物理AI",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-30",
-                "title": "Anthropic新规引发信任危机 OpenAI趁势抢夺企业客户",
+                "title": "天津市量子科技产业联盟成立，量子密码服务平台同步发布，机构称AI+量子威胁加速密码迁移，它主要研发后量子安全密码产品和服务",
                 "sector": "AI应用 / 软件传媒",
-                "type": "海外映射",
+                "type": "机构吹风",
                 "stocks": "—"
         },
         {
                 "date": "12-30",
-                "title": "湖北具身智能供应链企业已超140家 下一步怎么走",
-                "sector": "人形机器人 / 物理AI",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-30",
-                "title": "DUV光刻技术路线获新探索 华为公布密集布线芯片工艺专利",
-                "sector": "半导体 / 算力硬件",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-30",
-                "title": "谷歌AI芯片产量明年或将追平英伟达",
+                "title": "玉渊谭天：美国卡住算力 就能锁定AI的胜负吗？",
                 "sector": "半导体 / 算力硬件",
                 "type": "海外映射",
                 "stocks": "—"
         },
         {
                 "date": "12-30",
-                "title": "字节海外再现亿级爆款 PineDrama借两大优势搅动全球短剧格局",
+                "title": "豆包：最新国产算力并未用于Seedance推理，主要用老旧芯片和低端卡",
+                "sector": "半导体 / 算力硬件",
+                "type": "产业催化",
+                "stocks": "—"
+        },
+        {
+                "date": "12-30",
+                "title": "今夜三大利好来袭！中国诚通、中国国新发声 A股公司密集增持回购",
+                "sector": "宏观政策 / 资本市场",
+                "type": "产业催化",
+                "stocks": "—"
+        },
+        {
+                "date": "12-30",
+                "title": "华尔街投行Rosenblatt将亚马逊、Xometry、Wayfair、爱彼迎列为2027年首选股",
                 "sector": "AI应用 / 软件传媒",
                 "type": "海外映射",
                 "stocks": "—"
         },
         {
                 "date": "12-30",
-                "title": "特斯拉中国再延购车优惠至明年1月底 尾款立减最高1万元",
+                "title": "ST易购：第二次回购股份方案回购金额增至2.5亿元至5亿元",
+                "sector": "化工 / 周期能源",
+                "type": "政策/监管",
+                "stocks": "—"
+        },
+        {
+                "date": "12-30",
+                "title": "科拓生物：终止与华润江中益生菌新药联合技术开发合作",
+                "sector": "医药 / 创新药",
+                "type": "产业催化",
+                "stocks": "—"
+        },
+        {
+                "date": "12-30",
+                "title": "外卖补贴“十条”落地！平台不得强制商家骑手承担补贴成本",
+                "sector": "大消费 / 政策",
+                "type": "政策/监管",
+                "stocks": "—"
+        },
+        {
+                "date": "12-30",
+                "title": "特斯拉上海超级工厂年内第100万辆整车下线",
                 "sector": "低空经济 / 智驾",
                 "type": "海外映射",
                 "stocks": "—"
         },
         {
                 "date": "12-30",
-                "title": "小米发布新一代通用机器人基座模型Xiaomi-Robotics-2",
-                "sector": "人形机器人 / 物理AI",
+                "title": "布伦特原油期货跌2.54% 失守85美元/桶",
+                "sector": "化工 / 周期能源",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
+                "date": "12-30",
+                "title": "伊媒称本月死于汽车爆炸的伊朗科学家系遭以色列暗杀",
+                "sector": "化工 / 周期能源",
                 "type": "产业催化",
                 "stocks": "—"
         },
         {
                 "date": "12-30",
-                "title": "2027年以旧换新补贴范围收窄 摩根大通预计白电股承压花旗维持小米买入",
-                "sector": "大消费 / 政策",
-                "type": "机构吹风",
-                "stocks": "—"
-        },
-        {
-                "date": "12-30",
-                "title": "新能源车国补带来重磅利好，电池ETF鹏华涨超2%",
-                "sector": "新能源 / 锂电储能",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-30",
-                "title": "04组9颗算力卫星出厂 国星宇航“星算”计划交付节奏提速",
+                "title": "行云科技战略投资Video Rebirth 双方将在推理算力及模型服务领域合作",
                 "sector": "半导体 / 算力硬件",
                 "type": "产业催化",
                 "stocks": "—"
         },
         {
                 "date": "12-30",
-                "title": "天齐锂业：年产50吨硫化锂中试项目预计2026年下半年竣工，目前整体进展顺利",
+                "title": "新钢股份：拟1亿元-2亿元回购公司股份 回购价不超3.63元/股",
                 "sector": "化工 / 周期能源",
-                "type": "机构吹风",
+                "type": "产业催化",
                 "stocks": "—"
         },
         {
                 "date": "12-30",
-                "title": "高盛：AI相关安全支出年增速或达50%",
+                "title": "亚马逊超越Verizon和AT&T登顶美国企业债务榜 AI支出激增推高债务至2719亿美元",
                 "sector": "AI应用 / 软件传媒",
-                "type": "机构吹风",
+                "type": "海外映射",
                 "stocks": "—"
         },
         {
                 "date": "12-30",
-                "title": "国际家居零售：12月30日斥资12.92万港元回购20万股",
+                "title": "宇瞳光学：拟3000万元—6000万元回购公司股份",
                 "sector": "化工 / 周期能源",
                 "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-30",
-                "title": "自变量机器人与云深处科技签约 将联合研发四足机器人“巡检+作业”一体化解决方案",
-                "sector": "人形机器人 / 物理AI",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-30",
-                "title": "津巴布韦央行发布声明称，2026年前11个月，铂类出口额升至17.96亿美元，去年同期为15.03亿美元。11月出口收入降至1.138亿美元，上…",
-                "sector": "宏观政策 / 资本市场",
-                "type": "政策/监管",
                 "stocks": "—"
         }
       ];
 
       const sectors = [
         {
-                "name": "人形机器人 / 物理AI",
-                "count": 4,
-                "driver": "产业催化",
+                "name": "化工 / 周期能源",
+                "count": 5,
+                "driver": "产业催化 + 政策/监管",
                 "stage": "持续升温",
                 "stageCls": "bg-[#F43F5E]/15 text-[#FDA4AF] border-[#F43F5E]/35",
                 "stocks": "—"
         },
         {
-                "name": "宏观政策 / 资本市场",
-                "count": 3,
-                "driver": "政策/监管",
-                "stage": "托底定调",
-                "stageCls": "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/35",
-                "stocks": "—"
-        },
-        {
                 "name": "AI应用 / 软件传媒",
-                "count": 3,
-                "driver": "海外映射 + 机构吹风",
-                "stage": "多空分歧",
-                "stageCls": "bg-[#38BDF8]/15 text-[#7DD3FC] border-[#38BDF8]/35",
+                "count": 4,
+                "driver": "海外映射 + 政策/监管",
+                "stage": "持续升温",
+                "stageCls": "bg-[#F43F5E]/15 text-[#FDA4AF] border-[#F43F5E]/35",
                 "stocks": "—"
         },
         {
@@ -1050,16 +1042,24 @@
                 "stocks": "—"
         },
         {
-                "name": "化工 / 周期能源",
+                "name": "大消费 / 政策",
                 "count": 2,
-                "driver": "机构吹风 + 产业催化",
-                "stage": "事件脉冲",
-                "stageCls": "bg-[#22C55E]/15 text-[#4ADE80] border-[#22C55E]/35",
+                "driver": "政策/监管",
+                "stage": "托底定调",
+                "stageCls": "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/35",
+                "stocks": "—"
+        },
+        {
+                "name": "宏观政策 / 资本市场",
+                "count": 2,
+                "driver": "政策/监管 + 产业催化",
+                "stage": "托底定调",
+                "stageCls": "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/35",
                 "stocks": "—"
         }
       ];
 
-      const radarMeta = {"range": "2026-12-30 至 12-30", "shortRange": "12-30", "noiseFiltered": 18};
+      const radarMeta = {"range": "2026-12-30 至 12-30", "shortRange": "12-30", "noiseFiltered": 0};
       let activeSector = "ALL";
       let query = "";
 
