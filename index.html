@@ -196,11 +196,11 @@
             </div>
             <div class="flex items-center justify-between pt-1 border-t border-[#263148]/50">
               <span class="text-[#94A3B8]">最近同步时间</span>
-              <span id="side-sync-time" class="font-mono-num text-[#4ADE80]">12-31 15:33 CST</span>
+              <span id="side-sync-time" class="font-mono-num text-[#4ADE80]">01-01 02:00 CST</span>
             </div>
             <div class="flex items-center justify-between">
               <span class="text-[#94A3B8]">龙队数据状态</span>
-              <span id="side-longdui-status" class="font-mono-num text-[#4ADE80]">正常 · 12-30</span>
+              <span id="side-longdui-status" class="font-mono-num text-[#FDA4AF]">⚠️ 滞后 · 失败</span>
             </div>
           </div>
 
@@ -271,8 +271,8 @@
         <main id="panel-longdui" role="tabpanel" aria-labelledby="tab-longdui" class="space-y-5">
 
           <!-- Longdui Staleness / Failure Banner (toggled by sync-radar.yml) -->
-          <div id="longdui-alert-banner" class="hidden rounded-xl border border-[#F43F5E]/50 bg-[#F43F5E]/10 px-4 py-3 text-xs sm:text-sm text-[#FECDD3]">
-            <span class="font-semibold text-[#FDA4AF]">⚠️ 龙队数据滞后：</span><span id="longdui-alert-text">最近一次自动抓取未成功，当前仍展示旧数据。</span>
+          <div id="longdui-alert-banner" class="rounded-xl border border-[#F43F5E]/50 bg-[#F43F5E]/10 px-4 py-3 text-xs sm:text-sm text-[#FECDD3]">
+            <span class="font-semibold text-[#FDA4AF]">⚠️ 龙队数据滞后：</span><span id="longdui-alert-text">01-01 02:00 CST 抓取失败：深交所份额抓取失败 (0/2)，当前仍显示 2026-12-30 数据（已触发 GitHub 告警）。</span>
           </div>
 
           <!-- Hero KPI Strip (Dense Dashboard) -->
@@ -891,137 +891,137 @@
       const catalystNews = [
         {
                 "date": "12-31",
-                "title": "英伟达拟向三星电机投资67.45亿美元 扩大基板产能",
-                "sector": "半导体 / 算力硬件",
+                "title": "财联社12月31日电，美国上周EIA天然气库存减少790亿立方英尺，预期减少940亿立方英尺，前值减少1010亿立方英尺。",
+                "sector": "化工 / 周期能源",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
+                "date": "01-01",
+                "title": "美国总统特朗普签署航空安全法案",
+                "sector": "军工 / 商业航天",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
+                "date": "01-01",
+                "title": "财联社1月1日电，亚马逊LEO称亚马逊将于1月7日与SpaceX合作，利用“猎鹰9号”火箭发射24颗卫星。",
+                "sector": "军工 / 商业航天",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
+                "date": "01-01",
+                "title": "消息人士：美情报机构未发现古巴正在研发可打击美国本土的导弹",
+                "sector": "军工 / 商业航天",
                 "type": "海外映射",
                 "stocks": "—"
         },
         {
                 "date": "12-31",
-                "title": "德银预测明年市场两大主题：黄金和电力基础设施",
-                "sector": "化工 / 周期能源",
-                "type": "机构吹风",
-                "stocks": "—"
-        },
-        {
-                "date": "12-31",
-                "title": "韩国央行：第三季度外汇市场净买入180亿美元韩元",
+                "title": "央行：本次中国人民银行法修改健全了货币政策和宏观审慎政策双支柱调控框架",
                 "sector": "宏观政策 / 资本市场",
                 "type": "政策/监管",
                 "stocks": "—"
         },
         {
                 "date": "12-31",
-                "title": "还在担心存储热潮见顶？机构：就算DRAM价格腰斩 毛利率仍超80%！",
-                "sector": "半导体 / 算力硬件",
-                "type": "机构吹风",
-                "stocks": "—"
-        },
-        {
-                "date": "12-31",
-                "title": "布伦特原油期货日内涨4.36%",
+                "title": "国际油价涨幅扩大，截至目前，WTI原油期货价格涨6.65%，报81.436美元/桶；布伦特原油期货价格涨6.67%，报89.948美元/桶。",
                 "sector": "化工 / 周期能源",
                 "type": "海外映射",
                 "stocks": "—"
         },
         {
                 "date": "12-31",
-                "title": "规模登顶 我国光伏产业迎来转型拐点",
+                "title": "土耳其航空预计收购西班牙欧罗巴航空股权的交易将于2027年完成",
+                "sector": "军工 / 商业航天",
+                "type": "机构吹风",
+                "stocks": "—"
+        },
+        {
+                "date": "12-31",
+                "title": "标普1500航空公司指数下跌近4%",
+                "sector": "军工 / 商业航天",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
+                "date": "12-31",
+                "title": "美股矿业及金属股走高，Freeport-McMoRan上涨12.7%，南方铜业上涨7.3%，泰克资源上涨5.5%，必和必拓上涨3.3%，力拓上涨…",
+                "sector": "化工 / 周期能源",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
+                "date": "12-31",
+                "title": "美国天然气期货价格下跌逾5%",
+                "sector": "化工 / 周期能源",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
+                "date": "12-31",
+                "title": "豪尔赛：收到证监会北京监管局行政处罚决定书",
+                "sector": "宏观政策 / 资本市场",
+                "type": "政策/监管",
+                "stocks": "—"
+        },
+        {
+                "date": "12-31",
+                "title": "四川新能源汽车产量45.2万辆 占比首次突破50%",
                 "sector": "新能源 / 锂电储能",
-                "type": "机构吹风",
-                "stocks": "—"
-        },
-        {
-                "date": "12-31",
-                "title": "人形机器人租赁价格“跳水”：日租金从万元跌至300 有人“每月亏”",
-                "sector": "人形机器人 / 物理AI",
                 "type": "产业催化",
                 "stocks": "—"
         },
         {
                 "date": "12-31",
-                "title": "马斯克称特斯拉Cybercab将允许携带宠物 乘客须负责保持车内清洁",
-                "sector": "低空经济 / 智驾",
-                "type": "海外映射",
+                "title": "四川2027年汽车以旧换新补贴明起实施",
+                "sector": "大消费 / 政策",
+                "type": "政策/监管",
                 "stocks": "—"
         },
         {
                 "date": "12-31",
-                "title": "印度一服务员佩戴5台摄像头上班：被指用于训练机器人 引发“AI取代人类”疑虑",
-                "sector": "人形机器人 / 物理AI",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-31",
-                "title": "机构：光通信零部件全面紧缺，1.6T光模块成本飙升、新规格酝酿调价",
-                "sector": "半导体 / 算力硬件",
-                "type": "机构吹风",
-                "stocks": "—"
-        },
-        {
-                "date": "12-31",
-                "title": "国产GPU新品性能跃升3倍！科创芯片设计ETF永赢（589420）盘中涨超2.5%",
-                "sector": "半导体 / 算力硬件",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-31",
-                "title": "机器人轻量化材料走向关键环节，规模化量产加速，科创新材料ETF博时(588010)标的指数涨近2%",
-                "sector": "人形机器人 / 物理AI",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-31",
-                "title": "印尼央行：将强化政策组合以维护经济稳定并支持增长",
+                "title": "证监会就金通灵、美尚生态、锦州港证券虚假陈述诉讼案件答记者问",
                 "sector": "宏观政策 / 资本市场",
                 "type": "政策/监管",
                 "stocks": "—"
         },
         {
                 "date": "12-31",
-                "title": "WTI原油期货价格涨超4%",
-                "sector": "化工 / 周期能源",
+                "title": "英伟达获服务器浸没式液冷定向喷射技术专利",
+                "sector": "半导体 / 算力硬件",
                 "type": "海外映射",
                 "stocks": "—"
         },
         {
                 "date": "12-31",
-                "title": "三年来首次？特斯拉全年汽车交付量有望反弹 欧洲市场快速复苏",
+                "title": "特斯拉汽车销量料结束连续两年下滑 全年交付量有望突破180万辆",
                 "sector": "低空经济 / 智驾",
                 "type": "海外映射",
                 "stocks": "—"
         },
         {
                 "date": "12-31",
-                "title": "中坚科技旗下元思无界（金华）具身智能产业化项目启动",
-                "sector": "人形机器人 / 物理AI",
-                "type": "产业催化",
+                "title": "最高补贴500元 2027深圳消费补贴1月1日开启 无人机、黄金珠宝等纳入补贴",
+                "sector": "大消费 / 政策",
+                "type": "政策/监管",
                 "stocks": "—"
         },
         {
                 "date": "12-31",
-                "title": "AI制药订单加速兑现，催化板块行情，科创医药ETF鹏华涨超2%",
-                "sector": "AI应用 / 软件传媒",
-                "type": "产业催化",
-                "stocks": "—"
-        },
-        {
-                "date": "12-31",
-                "title": "有赞：12月31日斥资244.63万港元回购250万股",
-                "sector": "化工 / 周期能源",
-                "type": "产业催化",
+                "title": "12月31日，据第一财经报道，全国统一实施的手机购新补贴退出后，手机厂商开始通过自主降价和渠道优惠承接换机需求。华为于12月31日早间下调Mat…",
+                "sector": "大消费 / 政策",
+                "type": "政策/监管",
                 "stocks": "—"
         }
       ];
 
       const sectors = [
         {
-                "name": "半导体 / 算力硬件",
-                "count": 4,
-                "driver": "机构吹风 + 海外映射",
+                "name": "军工 / 商业航天",
+                "count": 5,
+                "driver": "海外映射 + 机构吹风",
                 "stage": "持续升温",
                 "stageCls": "bg-[#F43F5E]/15 text-[#FDA4AF] border-[#F43F5E]/35",
                 "stocks": "—"
@@ -1029,38 +1029,38 @@
         {
                 "name": "化工 / 周期能源",
                 "count": 4,
-                "driver": "海外映射 + 机构吹风",
-                "stage": "持续升温",
-                "stageCls": "bg-[#F43F5E]/15 text-[#FDA4AF] border-[#F43F5E]/35",
-                "stocks": "—"
-        },
-        {
-                "name": "人形机器人 / 物理AI",
-                "count": 4,
-                "driver": "产业催化",
+                "driver": "海外映射",
                 "stage": "持续升温",
                 "stageCls": "bg-[#F43F5E]/15 text-[#FDA4AF] border-[#F43F5E]/35",
                 "stocks": "—"
         },
         {
                 "name": "宏观政策 / 资本市场",
-                "count": 2,
+                "count": 3,
                 "driver": "政策/监管",
                 "stage": "托底定调",
                 "stageCls": "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/35",
                 "stocks": "—"
         },
         {
-                "name": "低空经济 / 智驾",
-                "count": 2,
-                "driver": "海外映射",
-                "stage": "防御配置",
-                "stageCls": "bg-white/10 text-[#CBD5E1] border-white/20",
+                "name": "大消费 / 政策",
+                "count": 3,
+                "driver": "政策/监管",
+                "stage": "托底定调",
+                "stageCls": "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/35",
+                "stocks": "—"
+        },
+        {
+                "name": "新能源 / 锂电储能",
+                "count": 1,
+                "driver": "产业催化",
+                "stage": "事件脉冲",
+                "stageCls": "bg-[#22C55E]/15 text-[#4ADE80] border-[#22C55E]/35",
                 "stocks": "—"
         }
       ];
 
-      const radarMeta = {"range": "2026-12-31 至 12-31", "shortRange": "12-31", "noiseFiltered": 13};
+      const radarMeta = {"range": "2027-01-01 至 12-31", "shortRange": "01-01 → 12-31", "noiseFiltered": 2};
       let activeSector = "ALL";
       let query = "";
 
