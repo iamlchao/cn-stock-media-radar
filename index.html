@@ -196,11 +196,11 @@
             </div>
             <div class="flex items-center justify-between pt-1 border-t border-[#263148]/50">
               <span class="text-[#94A3B8]">最近同步时间</span>
-              <span id="side-sync-time" class="font-mono-num text-[#4ADE80]">01-01 02:00 CST</span>
+              <span id="side-sync-time" class="font-mono-num text-[#4ADE80]">01-01 04:39 CST</span>
             </div>
             <div class="flex items-center justify-between">
               <span class="text-[#94A3B8]">龙队数据状态</span>
-              <span id="side-longdui-status" class="font-mono-num text-[#FDA4AF]">⚠️ 滞后 · 失败</span>
+              <span id="side-longdui-status" class="font-mono-num text-[#4ADE80]">正常 · 12-31</span>
             </div>
           </div>
 
@@ -271,8 +271,8 @@
         <main id="panel-longdui" role="tabpanel" aria-labelledby="tab-longdui" class="space-y-5">
 
           <!-- Longdui Staleness / Failure Banner (toggled by sync-radar.yml) -->
-          <div id="longdui-alert-banner" class="rounded-xl border border-[#F43F5E]/50 bg-[#F43F5E]/10 px-4 py-3 text-xs sm:text-sm text-[#FECDD3]">
-            <span class="font-semibold text-[#FDA4AF]">⚠️ 龙队数据滞后：</span><span id="longdui-alert-text">01-01 02:00 CST 抓取失败：深交所份额抓取失败 (0/2)，当前仍显示 2026-12-30 数据（已触发 GitHub 告警）。</span>
+          <div id="longdui-alert-banner" class="hidden rounded-xl border border-[#F43F5E]/50 bg-[#F43F5E]/10 px-4 py-3 text-xs sm:text-sm text-[#FECDD3]">
+            <span class="font-semibold text-[#FDA4AF]">⚠️ 龙队数据滞后：</span><span id="longdui-alert-text">最近一次自动抓取未成功，当前仍展示旧数据。</span>
           </div>
 
           <!-- Hero KPI Strip (Dense Dashboard) -->
@@ -693,7 +693,8 @@
         ["2026-12-25", 3902.84, 9417.87],
         ["2026-12-28", 3899.96, 9420.26],
         ["2026-12-29", 3912.01, 9445.03],
-        ["2026-12-30", 3950.52, 9538.25]
+        ["2026-12-30", 3950.52, 9538.25],
+        ["2026-12-31", 3985.80, 9809.31]
       ];
 
       const series = rawHistory.map((row, idx) => {
@@ -890,22 +891,36 @@
       // ===== TAB 2 DATA: MEDIA PUSH RADAR =====
       const catalystNews = [
         {
-                "date": "12-31",
-                "title": "财联社12月31日电，美国上周EIA天然气库存减少790亿立方英尺，预期减少940亿立方英尺，前值减少1010亿立方英尺。",
+                "date": "01-01",
+                "title": "财联社1月1日电，WTI原油期货结算价为每桶80.87美元，上涨4.51美元，涨幅5.91%。布伦特原油期货结算价为每桶90.33美元，上涨6.…",
                 "sector": "化工 / 周期能源",
                 "type": "海外映射",
                 "stocks": "—"
         },
         {
                 "date": "01-01",
-                "title": "美国总统特朗普签署航空安全法案",
-                "sector": "军工 / 商业航天",
+                "title": "伊朗称霍尔木兹海峡附近发生四起油轮爆炸事件",
+                "sector": "化工 / 周期能源",
+                "type": "产业催化",
+                "stocks": "—"
+        },
+        {
+                "date": "01-01",
+                "title": "财联社1月1日电，美国天然气期货2026年累计下跌约27%，创2023年以来最差年度表现。",
+                "sector": "化工 / 周期能源",
                 "type": "海外映射",
                 "stocks": "—"
         },
         {
                 "date": "01-01",
-                "title": "财联社1月1日电，亚马逊LEO称亚马逊将于1月7日与SpaceX合作，利用“猎鹰9号”火箭发射24颗卫星。",
+                "title": "哈塞特：AI网络安全风险已较此前下降 美国政府正大规模加固网络防线",
+                "sector": "AI应用 / 软件传媒",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
+                "date": "01-01",
+                "title": "财联社1月1日电，美国西南航空消息，由于机场限制，取消2026年12月28日至2027年1月4日所有往返哈瓦那的航班。",
                 "sector": "军工 / 商业航天",
                 "type": "海外映射",
                 "stocks": "—"
@@ -918,10 +933,31 @@
                 "stocks": "—"
         },
         {
+                "date": "01-01",
+                "title": "财联社1月1日电，美联储周四隔夜逆回购协议（RRP）使用规模为222.76亿美元。",
+                "sector": "化工 / 周期能源",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
+                "date": "01-01",
+                "title": "Meta首席AI官就争议言论向员工道歉",
+                "sector": "AI应用 / 软件传媒",
+                "type": "海外映射",
+                "stocks": "—"
+        },
+        {
                 "date": "12-31",
                 "title": "央行：本次中国人民银行法修改健全了货币政策和宏观审慎政策双支柱调控框架",
                 "sector": "宏观政策 / 资本市场",
                 "type": "政策/监管",
+                "stocks": "—"
+        },
+        {
+                "date": "12-31",
+                "title": "美国上周EIA天然气库存减少790亿立方英尺 预期减少940亿立方英尺 前值减少1010亿立方英尺",
+                "sector": "化工 / 周期能源",
+                "type": "海外映射",
                 "stocks": "—"
         },
         {
@@ -979,72 +1015,37 @@
                 "sector": "大消费 / 政策",
                 "type": "政策/监管",
                 "stocks": "—"
-        },
-        {
-                "date": "12-31",
-                "title": "证监会就金通灵、美尚生态、锦州港证券虚假陈述诉讼案件答记者问",
-                "sector": "宏观政策 / 资本市场",
-                "type": "政策/监管",
-                "stocks": "—"
-        },
-        {
-                "date": "12-31",
-                "title": "英伟达获服务器浸没式液冷定向喷射技术专利",
-                "sector": "半导体 / 算力硬件",
-                "type": "海外映射",
-                "stocks": "—"
-        },
-        {
-                "date": "12-31",
-                "title": "特斯拉汽车销量料结束连续两年下滑 全年交付量有望突破180万辆",
-                "sector": "低空经济 / 智驾",
-                "type": "海外映射",
-                "stocks": "—"
-        },
-        {
-                "date": "12-31",
-                "title": "最高补贴500元 2027深圳消费补贴1月1日开启 无人机、黄金珠宝等纳入补贴",
-                "sector": "大消费 / 政策",
-                "type": "政策/监管",
-                "stocks": "—"
-        },
-        {
-                "date": "12-31",
-                "title": "12月31日，据第一财经报道，全国统一实施的手机购新补贴退出后，手机厂商开始通过自主降价和渠道优惠承接换机需求。华为于12月31日早间下调Mat…",
-                "sector": "大消费 / 政策",
-                "type": "政策/监管",
-                "stocks": "—"
         }
       ];
 
       const sectors = [
         {
+                "name": "化工 / 周期能源",
+                "count": 8,
+                "driver": "海外映射 + 产业催化",
+                "stage": "持续升温",
+                "stageCls": "bg-[#F43F5E]/15 text-[#FDA4AF] border-[#F43F5E]/35",
+                "stocks": "—"
+        },
+        {
                 "name": "军工 / 商业航天",
-                "count": 5,
+                "count": 4,
                 "driver": "海外映射 + 机构吹风",
                 "stage": "持续升温",
                 "stageCls": "bg-[#F43F5E]/15 text-[#FDA4AF] border-[#F43F5E]/35",
                 "stocks": "—"
         },
         {
-                "name": "化工 / 周期能源",
-                "count": 4,
+                "name": "AI应用 / 软件传媒",
+                "count": 2,
                 "driver": "海外映射",
-                "stage": "持续升温",
-                "stageCls": "bg-[#F43F5E]/15 text-[#FDA4AF] border-[#F43F5E]/35",
+                "stage": "防御配置",
+                "stageCls": "bg-white/10 text-[#CBD5E1] border-white/20",
                 "stocks": "—"
         },
         {
                 "name": "宏观政策 / 资本市场",
-                "count": 3,
-                "driver": "政策/监管",
-                "stage": "托底定调",
-                "stageCls": "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/35",
-                "stocks": "—"
-        },
-        {
-                "name": "大消费 / 政策",
-                "count": 3,
+                "count": 2,
                 "driver": "政策/监管",
                 "stage": "托底定调",
                 "stageCls": "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/35",
@@ -1060,7 +1061,7 @@
         }
       ];
 
-      const radarMeta = {"range": "2027-01-01 至 12-31", "shortRange": "01-01 → 12-31", "noiseFiltered": 2};
+      const radarMeta = {"range": "2027-01-01 至 12-31", "shortRange": "01-01 → 12-31", "noiseFiltered": 3};
       let activeSector = "ALL";
       let query = "";
 
